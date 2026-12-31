@@ -1586,11 +1586,12 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800B60C8
-name = "corner_run_step"
-desc = "One run step with no buttons; when that did not change the state, run_corner_stop(w, 1) (the stop 180 out at the side it runs at, not a corner) decides: 1 only when it stopped the run."
+name = "run_step_to_side"
+desc = "One run step with no buttons; when that did not change the state, run_side_stop(w, 1) (the stop 180 out at the side it runs at, not a corner) decides: 1 only when it stopped the run."
+notes = "Renamed from corner_run_step (2026-12-31): the run is at a side of the ring, not at a corner."
 status = "likely"
 pair = [{ game = "nomercy", addr = 0x801118D8, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }, { game = "worldtour", addr = 0x800B926C, method = "same name, in from_worldtour.toml (the description no longer says how it was matched)", status = "likely" }]
-proto = "u8 corner_run_step(Wrestler *w, Wrestler *o)"
+proto = "u8 run_step_to_side(Wrestler *w, Wrestler *o)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"

@@ -1291,7 +1291,7 @@ void grapple_attempt_start_anim(WrestlerCtx *ctx) {
 // - The joints and the table differ (100-byte records at 0x801758E0, No Mercy 112 at 0x8016B728).
 // - The floor-reach test is w place_action_flags 0x20 with the target's 0x48 and has no skip of a ladder
 //   climber; the hand-reach test has no ladder skip either.
-// - The point ahead keeps point_at_offset's y (No Mercy sets it to the right hand's y, here the y is
+// - The point ahead keeps point_at_offset's y (No Mercy sets it to the left hand's y, here the y is
 //   unused by the distance test).
 // - No cage-wall height (320) test.
 // Candidates from hit_candidates (up to 4, -1 ended):
@@ -1301,7 +1301,7 @@ void grapple_attempt_start_anim(WrestlerCtx *ctx) {
 // - Else, from the floor (w place_action_flags 0x20) at a target in the ring or on a raised place (0x48): joints
 //   17 / 19 at 45; or from the apron (grapple_flags 0x20): joints 17 / 18 at 35.
 // - Otherwise a point ahead of the body by the distance from it to joint 9 less half the distance
-//   between joints 9 and 17 (No Mercy: the right and left hands), against the target's joint 3
+//   between joints 9 and 17 (the left and right hands), against the target's joint 3
 //   (radius +0x0C + half) and point_120 (radius +0x04 x 0.8 + half).
 s32 grapple_attempt_target(Wrestler *w) {
     s32 frame = w->anim_frame;
@@ -1345,8 +1345,8 @@ s32 grapple_attempt_target(Wrestler *w) {
     }
     if (candidates[0] == -1)
         return -1;
-    const Vec3 *joint9 = (const Vec3 *)&wf<f32>(w, 0x148);   // joint 9 (No Mercy: the right hand)
-    const Vec3 *joint17 = (const Vec3 *)&wf<f32>(w, 0x1C8);  // joint 17 (No Mercy: the left hand)
+    const Vec3 *joint9 = (const Vec3 *)&wf<f32>(w, 0x148);   // joint 9 (the left hand)
+    const Vec3 *joint17 = (const Vec3 *)&wf<f32>(w, 0x1C8);  // joint 17 (the right hand)
     const Vec3 *joint18 = (const Vec3 *)&wf<f32>(w, 0x1D8);  // joint 18
     const Vec3 *joint19 = (const Vec3 *)&wf<f32>(w, 0x1E8);  // joint 19
     for (s32 i = 0; candidates[i] != -1; i++) {

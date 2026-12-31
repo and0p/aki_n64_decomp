@@ -1849,7 +1849,7 @@ decompiled = "full"
 addr = 0x800BF43C
 name = "state_5C_running_flying_move_body"
 proto = "void state_5C_running_flying_move_body()"
-desc = "Body of state 0x5C: the run at a side of the ring (corner_run_step) that ends in move slot 180, a dive at the opponent steered by aerial_step; a miss ends in dive_crash, a hit in state 0x27."
+desc = "Body of state 0x5C: the run at a side of the ring (run_step_to_side) that ends in move slot 180, a dive at the opponent steered by aerial_step; a miss ends in dive_crash, a hit in state 0x27."
 status = "likely"
 pair = { game = "revenge", addr = 0x800DD188, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

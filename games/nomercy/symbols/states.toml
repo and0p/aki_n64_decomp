@@ -58,7 +58,7 @@ validated = "recording"
 gen_sets_states = ["0x01 Standing", "0x04 RunningRopeRebound"]
 gen_plays_anims = [11745, 11850, 11851]
 gen_computed = ["anim"]
-gen_entered_from = ["input_run", "run_collide", "run_step", "state_04_run_rebound", "state_0C_whip_runner", "state_1E_run_hop_over", "state_9F_run_dodge", "state_A5_run_to_side"]
+gen_entered_from = ["input_run", "run_collide", "run_step", "state_04_run_rebound", "state_0C_whip_runner", "state_1E_run_hop_over", "state_9F_run_leap_over", "state_A5_run_to_side"]
 
 [[func]]
 addr = 0x8010F624
@@ -1857,9 +1857,10 @@ gen_entered_from = ["input_run"]
 
 [[func]]
 addr = 0x800EAEDC
-name = "state_9F_run_dodge"
-proto = "void state_9F_run_dodge(struct WrestlerCtx *ctx)"
+name = "state_9F_run_leap_over"
+proto = "void state_9F_run_leap_over(struct WrestlerCtx *ctx)"
 desc = "A runner jumping over a downed wrestler in its path (run_collide when run_target_downed gives 1; 11980, action_flags 0x20; its time down as 0x9E). The state was named SideStepRunner until 2026-12-20. At the end with C-down held the run on (anim_pick 5, 0x03 step 2), else anim_pick 6, sliding 12, the events. Decompiled 2026-11-03 (games/nomercy/src/nm_run.cpp, from the code and asm)."
+notes = "Renamed from state_9F_run_dodge (2026-12-30): the runner jumps over a downed wrestler; it does not dodge."
 status = "likely"
 name_basis = ["code"]
 decomp = "games/nomercy/src/nm_run.cpp"

@@ -40,6 +40,10 @@ Joint 0 is the model root and is never animated. Read from the US ROM, the skele
 | 14, 13, 15 | x mirrored from 7, 6, 8 | 14 → 13 → 15 | −x leg |
 | 19, 16, 17, 18 | x mirrored from 12, 11, 9, 10 | 19 → 16 → 17 → 18 | −x arm |
 
+**+x is the wrestler's left**, −x its right (the face and toes point to +z in the bind pose, and No Mercy's
+and VPW2's strikes named left or right use the joints of that side: `games/nomercy/docs/wrestler_models.md`).
+All five games have the same table.
+
 Rows are in evaluation order. The bind pose stands upright with the arms hanging down and
 the soles at y ≈ −88. In animations the standing pelvis is at y ≈ 88, which puts the feet
 near y = 0, so **model y = 0 is the mat**.

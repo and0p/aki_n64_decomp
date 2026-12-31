@@ -1612,7 +1612,7 @@ status = "likely"
 pair = { game = "nomercy", addr = 0x800EAEDC, method = "table line-up, the functions paired by call graph (score 1.10)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 proto = "void state_A1_run_dodge(WrestlerCtx *ctx)"
-src_match = ["state_9F_run_dodge", "likely", "call graph (score 1.10)"]
+src_match = ["state_9F_run_leap_over", "likely", "call graph (score 1.10)"]
 decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 

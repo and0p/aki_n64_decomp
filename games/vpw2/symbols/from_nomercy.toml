@@ -5013,23 +5013,25 @@ decompiled = "full"
 
 [[func]]
 addr = 0x80124F14
-name = "corner_run_step"
-desc = "One frame of the run at a side before the flying move (state 0x81): run_step, and when that did not change the state, run_corner_stop (mode 1); returns 1 only when run_corner_stop ended the run."
+name = "run_step_to_side"
+desc = "One frame of the run at a side before the flying move (state 0x81): run_step, and when that did not change the state, run_side_stop (mode 1); returns 1 only when run_side_stop ended the run."
+notes = "Renamed from corner_run_step (2026-12-31): the run is at a side of the ring, not at a corner."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801118D8, method = "decompiled against it (games/vpw2/src/vp_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "s32 corner_run_step(WrestlerCtx *ctx)"
+proto = "s32 run_step_to_side(WrestlerCtx *ctx)"
 decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x80124F54
-name = "run_corner_stop"
+name = "run_side_stop"
 desc = "Where a run at side dir stops for the flying move: mode 0 tests whether point_120 is in the 130-180 band along the run direction, mode 1 clamps it back to 180 and reports the stop. VPW2 adds a branch for the 0x40 raised place (dir 2 only, z 280-330) and tests the absolute coordinate."
+notes = "Renamed from run_corner_stop (2026-12-31): it tests and stops a run at a side of the ring, not at a corner."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80111918, method = "decompiled against it (games/vpw2/src/vp_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "s32 run_corner_stop(Wrestler *w, s32 mode)"
+proto = "s32 run_side_stop(Wrestler *w, s32 mode)"
 decomp = "games/vpw2/src/vp_run.cpp"
 decompiled = "full"
 

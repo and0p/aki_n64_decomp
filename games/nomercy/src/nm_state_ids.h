@@ -316,7 +316,7 @@ enum Id : s32 {
     GrappleFromFloorToApronDefender = 0x9D,
     /// 0x9E, state_9E_leapfrog. From standing, C-down leaps over a downed wrestler right ahead (input_run). Renamed 2026-12-20 from LeapfrogRunner: the one leapt over is down, not running.
     LeapOverDownedOpponent = 0x9E,
-    /// 0x9F, state_9F_run_dodge. A runner jumping over a downed wrestler in its path (run_collide). Renamed 2026-12-20 from SideStepRunner.
+    /// 0x9F, state_9F_run_leap_over. A runner jumping over a downed wrestler in its path (run_collide). Renamed 2026-12-20 from SideStepRunner.
     RunningLeapOverDownedOpponent = 0x9F,
     /// 0xA0, state_A0_running_grapple_attacker.
     RunningGrappleAttacker = 0xA0,

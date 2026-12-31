@@ -64,7 +64,7 @@ void state_18_corner_slump(WrestlerCtx *ctx);
 void state_90_hit_holding_weapon(WrestlerCtx *ctx);
 void state_A1_running_grapple_defender(WrestlerCtx *ctx);
 void state_A0_running_grapple_attacker(WrestlerCtx *ctx);
-void state_9F_run_dodge(WrestlerCtx *ctx);
+void state_9F_run_leap_over(WrestlerCtx *ctx);
 void state_9E_leapfrog(WrestlerCtx *ctx);
 void state_99_roll(WrestlerCtx *ctx);
 void state_78_running_move(WrestlerCtx *ctx);
@@ -381,7 +381,7 @@ StateHandler state_handler(s32 state) {
     case state::RunningFlyingMove: return state_78_running_move;
     case state::RollToRingSide: return state_99_roll;
     case state::LeapOverDownedOpponent: return state_9E_leapfrog;
-    case state::RunningLeapOverDownedOpponent: return state_9F_run_dodge;
+    case state::RunningLeapOverDownedOpponent: return state_9F_run_leap_over;
     case state::RunningGrappleAttacker: return state_A0_running_grapple_attacker;
     case state::RunningGrappleDefender: return state_A1_running_grapple_defender;
     case state::HitHoldingBigWeapon: return state_90_hit_holding_weapon;

@@ -131,7 +131,7 @@ void state_9D_roll_to_ring_side() {
 // N64 0x800F4888: state 0xA3: a runner jumping over a downed wrestler in its path (5818). At the end
 // with C-down held the run goes on (anim_pick 5, state 0x03 step 2), else anim_pick 6, sliding 12,
 // the events.
-// No Mercy: state_9F_run_dodge (0x800EAEDC). keep_in_bounds_self(1.0, 0, 2) comes first (and again in
+// No Mercy: state_9F_run_leap_over (0x800EAEDC). keep_in_bounds_self(1.0, 0, 2) comes first (and again in
 // step 2 before move_event) instead of once at the end; the touched slot is not range-checked
 // (No Mercy slides at once for a contact >= 4, an object). As there, one that is down (+0x40 0x200) gives no slide.
 // - The running bit (+0x40 0x800) every frame, then keep_in_bounds_self.
@@ -430,7 +430,7 @@ s32 run_inputs(u32 ctx) {
     }
     if ((w->place_action_flags & g_cur_opponent->place_action_flags & place_action_flags::InRing) && (mem_u32(w->attrs + offsetof(WrestlerAttrs, has_move_a)) & 0x80000) &&
         (w->run_flags & run_flags::Directed) && !(w->run_flags & run_flags::ToCorner) && (g_cur_pressed & btn::A) &&
-        (u8)run_corner_stop(w, 0)) {
+        (u8)run_side_stop(w, 0)) {
         wrestler_set_state(w, state::RunningFlyingMove);  // (No Mercy wrestler_set_state)
         return 1;
     }
@@ -798,13 +798,13 @@ s32 run_target_downed(Wrestler *w, Wrestler *o, u16 held) {
     return 1;
 }
 
-// N64 0x8011FA20: run_step, and when it did not change the state the corner stop (0x8011FA68). 1 only
-// when the corner stop stopped it: a state changed by run_step returns 0.
-// No Mercy: corner_run_step (0x801118D8). No difference found.
-s32 corner_run_step(u32 ctx) {
+// N64 0x8011FA20: run_step, and when it did not change the state run_side_stop (0x8011FA68). 1 only
+// when run_side_stop stopped it: a state changed by run_step returns 0.
+// No Mercy: run_step_to_side (0x801118D8). No difference found.
+s32 run_step_to_side(u32 ctx) {
     if ((u8)run_step(ctx, 1))
         return 0;
-    return (u8)run_corner_stop(g_cur_wrestler, 1) != 0;  // ctx +0x08; No Mercy's run_corner_stop
+    return (u8)run_side_stop(g_cur_wrestler, 1) != 0;  // ctx +0x08
 }
 
 // N64 0x8012C8A4: rolling to the ring side `dir` (ring_zone_of), staying in the ring.
@@ -1206,7 +1206,7 @@ void state_7C_running_move_off_the_side() {
 }
 
 // N64 0x800F3AE8: the running flying move: the whole handler is one call into the body at 0x801467F4 with the
-// context block (A_CUR_SLOT), which runs corner_run_step, starts move 278 and its flight.
+// context block (A_CUR_SLOT), which runs run_step_to_side, starts move 278 and its flight.
 // No Mercy: state_78_running_move (0x8013B9E0). The body is not inline here: it is the separate function
 // 0x801467F4 (its step 0 also calls stats_slot_count(w, 0) after wrestler_set_anim, which No Mercy's does not).
 void state_83_running_flying_move() {
@@ -2176,8 +2176,8 @@ s32 run_exit_check(u32 ctx, s32 angle) {
 // - With `push` 0: 1 when it is in 130..180 (180 excluded).
 // - Otherwise: 0 below 180, else the wrestler is moved back by the excess along that axis
 //   (wrestler_translate_xz) and 1.
-// No Mercy: run_corner_stop (0x80111918).
-s32 run_corner_stop(Wrestler *w, s32 push) {
+// No Mercy: run_side_stop (0x80111918).
+s32 run_side_stop(Wrestler *w, s32 push) {
     f32 out = 0.0f;  // ? f4 is left unset when dir is not 0..3 (the original then compares garbage)
     switch (w->dir) {
     case ring_side::Far: out = w->point_120.z; break;
@@ -2592,7 +2592,7 @@ const Vec3 *lying_part(Wrestler *w, s32 k) {
 // Close to No Mercy's state_78_running_move (0x8013B9E0), which the group does not pair: no dive_flags clear,
 // stats_slot_count(w, 0) after the animation, the frame bit cleared in step 1 only before the test, no landed
 // stat, the push-apart inline.
-// - Step 0: corner_run_step until it takes off; then starts move 278, its animation (mode 1), counts a stat
+// - Step 0: run_step_to_side until it takes off; then starts move 278, its animation (mode 1), counts a stat
 //   (stats_slot_count), step 1.
 // - Step 1: the slot's frame bit off, the landing test (special_move_kind; step 2 on a hit), on into step 2.
 // - Steps 1-2 fly: the push-apart (from the +0x431 frame on), aerial_step(w, o, 1).
@@ -2602,7 +2602,7 @@ void state_83_running_flying_move_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     switch (w->state_step) {
     case 0:
-        if (!(u8)corner_run_step(ctx))
+        if (!(u8)run_step_to_side(ctx))
             return;
         wrestler_start_move(g_cur_wrestler, g_cur_slot, 278);  // start move 278 (No Mercy wrestler_start_move)
         wrestler_set_anim(g_cur_wrestler, move_anim_id(g_cur_wrestler, 0), 1);

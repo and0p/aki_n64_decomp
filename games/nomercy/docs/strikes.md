@@ -55,8 +55,8 @@ Returns the target slot (or 100 + object index), -1 for none. Only inside the mo
 
 **The radii** (`wrestler_bbox`, at the bell and when a newcomer has run in): per joint 1-19 the wider of the x and z
 extents of the part's mesh box times half a scale from 0x801467A0: 2.6 pelvis, 1.5 waist, 1.25 chest, 1.0 neck, 1.5
-head, 3.0 the forearms (11, 16), 1.5 the left foot (15) and 2.0 everything else, the right foot (8) included, so
-the left foot reaches three quarters as far as the right. The boxes are measured on the meshes the attire uses, so
+head, 3.0 the forearms (11, 16), 1.5 the right foot (15) and 2.0 everything else, the left foot (8) included, so
+the right foot reaches three quarters as far as the left. The boxes are measured on the meshes the attire uses, so
 the radii are per wrestler and attire (The Rock's fourth attire has narrower upper arms than his other three).
 
 ## Landing (`strike_land`, 0x80121330)

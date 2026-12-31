@@ -232,9 +232,10 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800B5DC4
-name = "run_corner_stop"
-proto = "u8 run_corner_stop(Wrestler *w, s16 mode)"
+name = "run_side_stop"
+proto = "u8 run_side_stop(Wrestler *w, s16 mode)"
 desc = "Measures a running wrestler's point along its running side (dir): mode 0 returns whether it is 130-180 out; otherwise at 180 or beyond it moves the wrestler back to 180 and returns 1."
+notes = "Renamed from run_corner_stop (2026-12-31): it tests and stops a run at a side of the ring, not at a corner."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80111918, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

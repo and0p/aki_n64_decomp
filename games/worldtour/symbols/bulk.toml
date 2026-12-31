@@ -429,11 +429,12 @@ notes = "Renamed from ref_count_reset (2026-12-10): checked against this game's 
 
 [[func]]
 addr = 0x800B926C
-name = "corner_run_step"
-desc = "One frame of the run at a side before the flying move (state 0x5C): run_step, then, if that did not change the state, run_corner_stop (kind 1). Returns 1 only when run_corner_stop does: the wrestler is 180 or more out on that side."
+name = "run_step_to_side"
+desc = "One frame of the run at a side before the flying move (state 0x5C): run_step, then, if that did not change the state, run_side_stop (kind 1). Returns 1 only when run_side_stop does: the wrestler is 180 or more out on that side."
+notes = "Renamed from corner_run_step (2026-12-31): the run is at a side of the ring, not at a corner."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B60C8, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
-proto = "s32 corner_run_step(Wrestler *w)"
+proto = "s32 run_step_to_side(Wrestler *w)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
@@ -2165,15 +2166,15 @@ notes = "Renamed from illegal_should_leave (2026-12-10): checked against this ga
 
 [[func]]
 addr = 0x800B8DD0
-name = "run_corner_stop"
+name = "run_side_stop"
 desc = "Measures the runner's point along its facing side: kind 0 returns whether it is in [130, 180); otherwise at 180 or beyond pushes it back to 180 and returns 1."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B5DC4, method = "decompiled against it (games/worldtour/src/wt_run.cpp)", status = "likely" }
-proto = "s32 run_corner_stop(Wrestler *w, s16 kind)"
+proto = "s32 run_side_stop(Wrestler *w, s16 kind)"
 name_basis = ["code", "earlier_game"]
 decomp = "games/worldtour/src/wt_run.cpp"
 decompiled = "full"
-notes = "Renamed from run_target_side (2026-12-10): checked against this game's code."
+notes = "Renamed from run_target_side (2026-12-10): checked against this game's code. Renamed from run_corner_stop (2026-12-31): it tests and stops a run at a side of the ring, not at a corner."
 
 [[func]]
 addr = 0x800D8210

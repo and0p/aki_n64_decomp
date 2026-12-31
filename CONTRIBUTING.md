@@ -32,8 +32,9 @@ output.
 - `games/<game>/provenance/`: records of how the decompilation was made (batch plans, per-function
   logs, audits). The notes in `docs/` describe the game as it is; history goes here or stays in git.
 - `docs/QUESTIONS.md`: open questions, grouped by how to settle them.
-- Nothing derived from a ROM: no dumps, no extracted assets, no RAM snapshots, no IDA databases.
-  Those live in the git-ignored `_local/`.
+- No ROMs or dumps, and no art from one: models, textures, animation poses, sound, music. No RAM
+  snapshots or IDA databases either. Those live in the git-ignored `_local/`. Constants from
+  the game are fine.
 
 ## Decompiling functions
 
@@ -54,9 +55,11 @@ does, not what it might be for, unless the evidence is named.
 ## Replays
 
 Input replays are decomp-dj segments under `games/<game>/replays/`: a `config.toml` that pins the ROM
-hash and the emulator core, and `segments/` holding hash-linked input chains. They contain controller
-inputs and hashes only, no game data, so they can be contributed freely. The format and the recorder
-are decomp-dj's; `games/nomercy/replays/config.toml` shows the pinned ROM and core for No Mercy.
+hash and the emulator core, and `segments/` holding hash-linked inputs. They contain controller
+inputs and hashes; segments tagged `poked` also hold the bytes written to RAM to set a situation up,
+which for a move given to a wrestler are its 36-byte move records. They hold no art, so they can be
+contributed freely. The format and the recorder are decomp-dj's; `games/nomercy/replays/config.toml`
+shows the pinned ROM and core for No Mercy.
 
 ## Pull requests
 

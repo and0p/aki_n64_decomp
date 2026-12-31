@@ -4739,12 +4739,13 @@ decompiled = "full"
 
 [[func]]
 addr = 0x8011FA20
-name = "corner_run_step"
-desc = "run_step in mode 1, and when that did not change the state, the corner stop (0x8011FA68, No Mercy's run_corner_stop); 1 only when the corner stop stopped it."
+name = "run_step_to_side"
+desc = "run_step in mode 1, and when that did not change the state, run_side_stop (0x8011FA68); 1 only when that stopped it."
+notes = "Renamed from corner_run_step (2026-12-31): the run is at a side of the ring, not at a corner."
 status = "likely"
 pair = { game = "nomercy", addr = 0x801118D8, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "s32 corner_run_step(u32 ctx)"
+proto = "s32 run_step_to_side(u32 ctx)"
 decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"
 

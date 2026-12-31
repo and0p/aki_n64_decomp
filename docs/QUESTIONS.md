@@ -110,9 +110,9 @@ symbol entry's `validated` key.
 
 ### Names
 
-- The handlers `state_9E_leapfrog` / `state_9F_run_dodge` (No Mercy) and `state_A0_leapfrog` /
-  `state_A1_run_dodge` (VPW2) keep their names after the states were renamed
-  `LeapOverDownedOpponent` / `RunningLeapOverDownedOpponent`. The names are shared by all five trees.
+- The handlers `state_9E_leapfrog` (No Mercy) and `state_A0_leapfrog` / `state_A1_run_dodge` (VPW2) keep
+  their names after the states were renamed `LeapOverDownedOpponent` / `RunningLeapOverDownedOpponent`
+  (No Mercy's 0x9F handler is `state_9F_run_leap_over` since 2026-12-30).
 - 0x75 / 0x76 and 0x79-0x7D are named by their moves until someone says what those are.
 - 0xA7's animations were tagged as ducking back from a grab; the setter makes it the guest referee at
   a hold. The tags may just describe how the animation looks. Decide with the viewer.

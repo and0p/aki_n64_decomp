@@ -143,8 +143,10 @@ equivalents are [`body_parts.md`](../games/worldtour/docs/body_parts.md) and the
   rolls it.
 - Randomness has two generators. `rng_match` is a linear congruential generator; its multiplier is
   what identified the match overlay in every game. `rng_main` is called by the idle thread in a busy
-  loop (read in World Tour and No Mercy), so its sequence depends on spare CPU time. A port cannot reproduce particular rolls and does not need to; the probabilities are all it
-  needs.
+  loop (read in World Tour and No Mercy), so its sequence depends on spare CPU time, and a port cannot
+  reproduce the original's particular rolls from the inputs alone. A port that leaves the idle call out
+  gets rolls that follow from the generator's starting value and the inputs; the README says how to
+  compare it with the original.
 
 ## How a match ends
 

@@ -125,7 +125,7 @@ the edge of a raised place, 0xC1. In the hop-over it can go over the ropes (0x70
 **Buttons while running** (`run_inputs`, 0x80110410, read 2026-11-02; in this order): a whipped runner
 (run_flags 0x20) uses `whip_run_inputs` instead. On the apron, A at an opponent on the floor → 0x76 (the
 apron dive). In the ring, with the opponent on the floor or at place 0x40, A at 168-180 from the ropes ahead (378-390
-with the long-reach traits) → 0x71; `run_corner_stop` → 0x78; B at an opponent in reach and within 512 angle units
+with the long-reach traits) → 0x71; `run_side_stop` → 0x78; B at an opponent in reach and within 512 angle units
 of the facing → 0x2A when it is pinning or holding someone (or is a guest referee counting or at a hold),
 0x62 (`run_attack_input`) when it is down. Then, somewhere it can act (location & 0x3C5), by the **held** buttons: **R →
 0x06** (the wrestler's own move 0 from the run), **L → step 4** of the run, **B → 0x07** (the running strike, the
@@ -177,7 +177,7 @@ What the run can turn into:
 |--------------|-------|
 | A near the opponent | the running grapple 0xA0 / 0xA1 (`grapple_start_pair`, grapple_flags 0x40), moves 108 / 130 / 145 |
 | A at a target within 390 units | 0x71 (a running move toward a target): in the ring with the opponent outside, moves 265 / 266 / 267 by traits (attrs +0x38 0x200 / 0x400 / 0x800, undirected / directed / directed but not at a corner), only when the ropes ahead (`side_point` along the facing) are within the reach, 180 (390 with the long-reach bit 0x04 / 0x08), and at most 12 short of it: a 12-unit window |
-| A at a run's end, `run_corner_stop` | 0x78 (`state_78_running_move`, move 278) |
+| A at a run's end, `run_side_stop` | 0x78 (`state_78_running_move`, move 278) |
 | A running along the apron at an opponent on the floor (trait attrs +0x38 0x10000) | 0x76 (a dive off the apron) |
 | B at a downed opponent in the same place | `run_attack_input`: a running attack on the downed opponent |
 | whipped on the floor into the barricade, the announce table, the steps, the ring's side or some backstage walls | 0x15 (`state_15_run_into_wall`, 12003 / 12005) |

@@ -148,7 +148,7 @@ s32 whip_run_inputs(Wrestler *w, Wrestler *opp, u16 pressed) {
 // N64 0x80111918: along the side of w->dir, the running axis of point_120.
 // - mode 0: 1 when 130-180 out on the side's way.
 // - Otherwise: past 180 either way, set back to 180 and 1.
-s32 run_corner_stop(Wrestler *w, s32 mode) {
+s32 run_side_stop(Wrestler *w, s32 mode) {
     f32 axis = 0.0f;
     s32 near = 0;
     switch (w->dir) {
@@ -495,7 +495,7 @@ s32 run_inputs(WrestlerCtx *ctx) {
         }
     }
     if ((w->location & ctx->rec_a->location & location::InRing) && (traits38 & 0x80000) && (w->run_flags & (run_flags::Directed | run_flags::ToCorner)) == run_flags::Directed &&
-        (ctx->pressed & btn::A) && run_corner_stop(w, 0)) {
+        (ctx->pressed & btn::A) && run_side_stop(w, 0)) {
         wrestler_set_state(w, state::RunningFlyingMove);
         return 1;
     }
@@ -1606,12 +1606,12 @@ s32 corner_place(Wrestler *w, s32 dir, s32 set_facing) {
     return angle;
 }
 
-// N64 0x801118D8: run_step, and when it did not change the state run_corner_stop (state 0x78). 1 only when
-// run_corner_stop stopped it: a state changed by run_step returns 0, so the caller does not start its move.
-static s32 corner_run_step(WrestlerCtx *ctx) {
+// N64 0x801118D8: run_step, and when it did not change the state run_side_stop (state 0x78). 1 only when
+// run_side_stop stopped it: a state changed by run_step returns 0, so the caller does not start its move.
+static s32 run_step_to_side(WrestlerCtx *ctx) {
     if (run_step(ctx, 1))
         return 0;
-    return run_corner_stop(ctx->self, 1) != 0;
+    return run_side_stop(ctx->self, 1) != 0;
 }
 
 // N64 0x8011B5B0: a shove at a wall, by scratch_flags which:
@@ -1984,7 +1984,7 @@ void state_78_running_move(WrestlerCtx *ctx) {
     Wrestler *o = ctx->rec_a;
     switch (w->state_step) {
     case 0:
-        if (corner_run_step(ctx)) {
+        if (run_step_to_side(ctx)) {
             w->dive_flags = 0;
             wrestler_start_move(w, ctx->slot, 278);
             wrestler_set_anim(w, move_anim_id(w, 0), 1);
@@ -2135,7 +2135,7 @@ void state_9E_leapfrog(WrestlerCtx *ctx) {
 // N64 0x800EAEDC: a runner (C-down held) jumping over a downed wrestler in its path (11980; leap_over_slot is the one down,
 // from run_target_downed; action_flags 0x20; its time down as 0x9E). At the end with C-down held the run on (anim_pick
 // 5, 0x03 step 2), else anim_pick 6, sliding 12, the events.
-void state_9F_run_dodge(WrestlerCtx *ctx) {
+void state_9F_run_leap_over(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     w->action_flags |= action_flags::Running;
     if (w->state_step == 0) {

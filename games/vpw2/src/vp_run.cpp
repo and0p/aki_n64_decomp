@@ -173,7 +173,7 @@ void state_A0_leapfrog(WrestlerCtx *ctx) {
 // is the one down, its escape gets the jump's length as 0xA0); place_action_flags 0x800, kept in bounds first.
 // - At the end with C-down held: the run on (anim_pick 5, state 0x03 step 2), else anim_pick 6.
 // - Step 2: slides 12, is kept in bounds again, and runs the events.
-// No Mercy: state_9F_run_dodge (0x800EAEDC).
+// No Mercy: state_9F_run_leap_over (0x800EAEDC).
 // - keep_in_bounds_self runs at the start of every frame (No Mercy: at the end), and step 2 calls it a
 //   second time after the slide.
 // - The pushed result is not checked against 4 before indexing the wrestlers (No Mercy slides when the
@@ -862,7 +862,7 @@ s32 run_start(WrestlerCtx *ctx, s32 *dir) {
 //   run started with no d-pad), 266 (0x400, A, any directed run), when the ropes ahead are 12 or less
 //   short of the reach (180, or 390 with attrs 0x08 for 266 / 0x04 for 265) -> state 0x7A.
 // - Both in the ring or on the 0x40 place (0x48) with attrs 0x80000 in a directed side run with A pressed and
-//   run_corner_stop(w, 0): state 0x81.
+//   run_side_stop(w, 0): state 0x81.
 // - B at an opponent ahead holding someone (its +0x72 bit 0 without 0x10, body_in_reach
 //   180 and within 512 of the facing): the break-up 0x2A.
 // - Then run_attack_input.
@@ -950,7 +950,7 @@ s32 run_inputs(WrestlerCtx *ctx, f32 opp_distance) {
     }
     if ((w->place_action_flags & ctx->rec_a->place_action_flags & (place_action_flags::InRing | place_action_flags::RaisedPlace)) &&
         (mem_u32(w->attrs + offsetof(WrestlerAttrs, has_move_a)) & 0x80000) && (w->run_flags & run_flags::Directed) &&
-        !(w->run_flags & run_flags::ToCorner) && (ctx->pressed & btn::A) && run_corner_stop(w, 0)) {
+        !(w->run_flags & run_flags::ToCorner) && (ctx->pressed & btn::A) && run_side_stop(w, 0)) {
         wrestler_set_state(w, state::RunningFlyingMove);  // 0x81 (No Mercy's RunningFlyingMove here)
         return 1;
     }
@@ -1479,13 +1479,13 @@ s32 run_target_downed(Wrestler *w, Wrestler *o, u16 held) {
     return 1;
 }
 
-// N64 0x80124F14: run_step, and when it did not change the state run_corner_stop (mode 1). 1 only
-// when run_corner_stop stopped it: a state changed by run_step returns 0.
-// No Mercy: corner_run_step (0x801118D8). No difference found.
-s32 corner_run_step(WrestlerCtx *ctx) {
+// N64 0x80124F14: run_step, and when it did not change the state run_side_stop (mode 1). 1 only
+// when run_side_stop stopped it: a state changed by run_step returns 0.
+// No Mercy: run_step_to_side (0x801118D8). No difference found.
+s32 run_step_to_side(WrestlerCtx *ctx) {
     if (run_step(ctx, 1))
         return 0;
-    return run_corner_stop(ctx->self, 1) != 0;
+    return run_side_stop(ctx->self, 1) != 0;
 }
 
 // N64 0x80124F54: the stop near the ropes at the end of a run at side dir.
@@ -1493,12 +1493,12 @@ s32 corner_run_step(WrestlerCtx *ctx) {
 //   mode 1 when z <= 280 moved back by 280 - z in z (wrestler_translate_xyz) and 1.
 // - Elsewhere by |x| (dir 1 / 3) or |z| (dir 0 / 2) of point_120: mode 0 1 when 130 <= it < 180;
 //   mode 1 from 180 on moved back to 180 (+ for dir 0 / 1, - for 2 / 3) and 1.
-// No Mercy: run_corner_stop (0x80111918).
+// No Mercy: run_side_stop (0x80111918).
 // - The 0x40 place branch is new.
 // - Mode 0 tests the absolute coordinate (No Mercy the signed one, 130..180 on dir 0 / 1 and
 //   -180..-130 on 2 / 3).
 // - The move is wrestler_translate_xyz (No Mercy wrestler_translate).
-s32 run_corner_stop(Wrestler *w, s32 mode) {
+s32 run_side_stop(Wrestler *w, s32 mode) {
     if (w->place_action_flags & place_action_flags::RaisedPlace) {
         if (w->dir != 2)
             return 0;
@@ -2389,7 +2389,7 @@ s32 side_point(const Vec3 *from, s32 angle, Vec3 *out) {
 }
 
 // N64 0x8014BDFC: state 0x81, the running flying move (278) off a run at a side.
-// - Step 0: runs (corner_run_step) until it takes off, starts move 278 with move_anim_id 0 (end place
+// - Step 0: runs (run_step_to_side) until it takes off, starts move 278 with move_anim_id 0 (end place
 //   forced to 7 in the 0x40 place).
 // - Step 1: clears the slot's frame bit and tries special_move_kind (a hit counts a statistic and goes
 //   to step 2).
@@ -2408,7 +2408,7 @@ s32 side_point(const Vec3 *from, s32 angle, Vec3 *out) {
 void state_81_running_move(WrestlerCtx *ctx) {
     switch (ctx->self->state_step) {
     case 0:
-        if (corner_run_step(ctx)) {
+        if (run_step_to_side(ctx)) {
             wrestler_start_move(ctx->self, ctx->slot, 278);
             wrestler_set_anim(ctx->self, move_anim_id(ctx->self, 0), 1);
             Wrestler *w = ctx->self;

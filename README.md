@@ -44,14 +44,16 @@ games/<game>/        one folder per game
   regions.toml       the RAM regions a recording of a match holds
   replays/           decomp-dj input replays (No Mercy so far)
 docs/                shared notes: the engine overview, the glossary, methodology, file formats, the
-                     five-game concordance, open questions
+                     five-game concordance, open questions, known bugs of the originals
 tools/               Python tooling: decomp/ (generators, checks, batch tools), sym/ (the symbol
-                     index and the cross-game matchers), ida/ (IDA database builds), rom/ (asset readers)
+                     index and the cross-game matchers), ida/ (IDA database builds), rom/ (asset
+                     readers), bots/ (the bot that plays and records No Mercy's replays)
 CMakeLists.txt       builds one static library per game and runs the checks under CTest
 ```
 
-Nothing derived from a ROM is committed. The ROMs go in `_roms/` and everything built from them (IDA
-databases, the symbol index, viewer pages) in `_local/`, both git-ignored.
+No ROM is committed, and no art from one (models, textures, animation poses, sound, music).
+Constants are fine. The ROMs go in `_roms/` and everything built from them (IDA databases, the symbol
+index, viewer pages) in `_local/`, both git-ignored.
 
 ## How the decompilations are made
 
@@ -68,23 +70,32 @@ target is identical behaviour, frame for frame, from the same inputs.
 
 ## Using this for a port
 
-A port can take the decompiled logic, the struct layouts in `types.h`, the move and animation data
-formats in `docs/file_formats/`, and the replays as regression tests, and put its own rendering, audio
-and platform code behind the host calls the decomp already isolates. Three things to know:
+A port can take the decompiled logic, the struct layouts in `types.h`, the archive, model and animation
+formats in `docs/file_formats/` (written from World Tour), the move data described in the games' own
+`docs/`, and the replays as regression tests, and put its own rendering, audio and platform code behind
+the host calls the decomp already isolates. Three things to know:
 
-- **RNG.** The games advance one generator from an idle thread, so randomness depends on spare CPU time.
-  A port cannot reproduce that and should not try; everything else is deterministic from the inputs.
-- **Frame rate.** The logic ticks at 30 Hz. The original slows to about 28 Hz with four CPU wrestlers,
-  which changes nothing but the pace, and the video and audio threads run on their own clocks. None of
-  that is part of the decomp.
+- **RNG.** There are two generators. `rng_match` moves only when the match draws from it, but its seed and
+  the pool slot of each roll come from `rng_main`, which an idle thread also calls in an endless loop (read
+  in World Tour and No Mercy). So the original's rolls depend on spare CPU time, and a port cannot reproduce
+  them from the inputs alone. It can leave the idle call out: `rng_main` then moves only when the game's own
+  code calls it (the camera and some drawing code do too), and the rolls follow from its starting value and
+  the inputs. To compare such a port with the original tick by tick, remove the idle call there too (No
+  Mercy: the `jal` at 0x80000570) or take `rng_main`'s state from the original each tick. The replays were
+  recorded with the idle call in place, so one that rests on a roll can end differently without it.
+- **Frame rate.** The logic ticks at 30 Hz. Nothing in the match counts elapsed time, so when a frame runs
+  long the original only plays slower: the slowest No Mercy scene measured in an emulator, with both
+  run-ins on the floor, averaged 28.3 Hz. A port can step the logic at a fixed 30 Hz.
 - **Regions.** NTSC only (the US and Japanese releases). A PAL build at 25 Hz is not covered.
 
 ## Replays
 
-Input replays are [decomp-dj](games/nomercy/replays/) segments: a hash-linked chain of controller
-inputs from power-on, with a pinned ROM and emulator core, so any match state can be rebuilt from public
-inputs alone and used to check the decomp. No Mercy has the first set; the other games follow once dj
-runs their ROMs. The format is decomp-dj's own.
+Input replays are [decomp-dj](games/nomercy/replays/) segments: a tree of hash-linked controller inputs
+from power-on, with a pinned ROM and emulator core, so any match state in it can be rebuilt from your own
+copy of the ROM and used to check the decomp. Some segments also write to RAM to set a
+situation up, such as giving a wrestler a move; those are tagged `poked`. 38 of them include the settings of
+a few moves (damage, animation numbers and the like), copied from the game. No Mercy has the first set; the
+other games follow once dj runs their ROMs. The format is decomp-dj's own.
 
 ## Contributing
 
@@ -101,7 +112,7 @@ decisions and the animation tags are Andrew's.
 
 The tooling, notes, symbol names, replays and the annotations are under the [MIT License](LICENSE). The
 decompiled functions express the games' own code, whose copyright belongs to AKI and the publishers;
-this repository claims no rights over it and distributes no ROM data.
+this repository claims no rights over it and distributes no ROM and no art from one.
 
 ## Credits
 

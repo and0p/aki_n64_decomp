@@ -77,7 +77,7 @@ the project's own. Where a detail is one game's, the entry says which.
 | `chance_roll` | The function that turns a stat into a chance and rolls it. |
 | Kind | The number passed to `chance_roll` that picks which table and stat to use. Numbered separately in each game. |
 | Per mille (‰) | Out of 1000, the unit of every chance. `chance_check(n)` succeeds (n + 1) times in 1000. |
-| `rng_match`, `rng_main` | The two random number generators. `rng_main` is also called from the idle thread, so its sequence cannot be replayed. |
+| `rng_match`, `rng_main` | The two random number generators. `rng_main` is also called from the idle thread, so in the original its sequence depends on spare CPU time; without that call it follows from its starting value and the inputs. |
 | Escape time | The frames a wrestler stays pinned, held or down before getting out (`escape_time` in No Mercy), from health, spirit and recent damage. |
 
 ## How a match ends
@@ -133,7 +133,7 @@ the project's own. Where a detail is one game's, the entry says which.
 | Concordance | The generated table that puts the same function, state, AI mode or global of the five games in one row. |
 | By difference | How the later trees were written: each function paired with its counterpart in an earlier tree, then written against its own game's machine code. |
 | Recomp | jessetbh's N64Recomp builds of these games, used early on for debugging and for the first function tables. |
-| Replay, segment | A decomp-dj recording of controller inputs from power-on, from which any match state can be rebuilt. A segment is one link in the chain. |
+| Replay, segment | A decomp-dj recording of controller inputs from power-on, from which a match state can be rebuilt. A segment is one link in the tree; one tagged `poked` also writes RAM to set a situation up. |
 | Parity | Agreement between the decompiled code and the game on the recorded regions of memory, frame by frame. |
 | Region | A range of memory a recording holds (`regions.toml`), with the rule for comparing it. Also a body region (above). |
 | Provenance | The records of how a tree was made: batch plans, per-function logs, audits. Not needed to read the code. |

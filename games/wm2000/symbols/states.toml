@@ -1367,7 +1367,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800F3AE8
 name = "state_83_running_flying_move"
-desc = "Handler of state 0x83: passes the context block to its body 0x801467F4, the running flying move (278) off a run at a side: corner_run_step until take-off, then the flight, a miss costing spirit and a hit settling."
+desc = "Handler of state 0x83: passes the context block to its body 0x801467F4, the running flying move (278) off a run at a side: run_step_to_side until take-off, then the flight, a miss costing spirit and a hit settling."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B9E0, method = "decompiled against it (games/wm2000/src/wm_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1690,7 +1690,7 @@ desc = "State 0xA3 handler: a C-down runner jumping over a downed wrestler in it
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAEDC, method = "table line-up, the functions paired by call graph (score 1.02)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_9F_run_dodge", "likely", "call graph (score 1.02)"]
+src_match = ["state_9F_run_leap_over", "likely", "call graph (score 1.02)"]
 proto = "void state_A3_running_leap_over_downed_opponent()"
 decomp = "games/wm2000/src/wm_run.cpp"
 decompiled = "full"

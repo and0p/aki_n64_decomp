@@ -1122,7 +1122,7 @@ basis = "nm_wrestler.cpp pose_lying_set_flags 89/91, nm_strike.cpp 1629/1631; ge
 [[enum.value]]
 name = "Running"
 value = 0x20
-desc = "Running: set every frame by state_03_run, state_04_run_rebound, state_9F_run_dodge and state_A5_run_to_side; cleared on the defender when a grapple catches it."
+desc = "Running: set every frame by state_03_run, state_04_run_rebound, state_9F_run_leap_over and state_A5_run_to_side; cleared on the defender when a grapple catches it."
 basis = "nm_run.cpp 816/1012/2098, nm_tag.cpp 905 (asm ori 0x20 x4, the only setters), nm_grapple.cpp 882; strikes.md 'running (action_flags 0x20)'; movement.md 'action_flags 0x20 (running)'."
 
 [[enum.value]]

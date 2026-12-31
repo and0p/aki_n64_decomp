@@ -2740,8 +2740,8 @@ void state_1A_corner_rebound_strike(WrestlerCtx *ctx) {
 // - Joints 1-19: the wider of the joint box's x and z extents (0x800A1160 + 2852 x slot + 124 x joint) times half
 //   the joint's scale (0x801467A0).
 // - The scales, joints 1-19 (entry 0 is 0.0): 2.6, 1.5, 1.25, 1.0, 1.5, 2.0, 2.0, 2.0, 2.0, 2.0, 3.0, 2.0, 2.0, 2.0,
-//   1.5, 3.0, 2.0, 2.0, 2.0. The forearms (11, 16) have 3.0; the left foot (15) has 1.5 where the right (8) has 2.0,
-//   so the same foot mesh reaches three quarters as far on the left.
+//   1.5, 3.0, 2.0, 2.0, 2.0. The forearms (11, 16) have 3.0; the right foot (15) has 1.5 where the left (8) has 2.0,
+//   so the same foot mesh reaches three quarters as far on the right.
 // - The boxes are those of the meshes the attire in the slot uses (model_part_bounds, run by wrestler_model_build),
 //   so the radii are per wrestler and attire: most of the roster has an attire whose radii differ from its others.
 // - Called at the bell (state_00_pre_bell) and for a newcomer at state_A3_run_in step 14, after step 12 has waited

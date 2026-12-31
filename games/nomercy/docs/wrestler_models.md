@@ -51,12 +51,19 @@ joint order at +0x29 and the parents at +0x3C), so World Tour's animation format
 apply. The model has 24 part slots:
 
 - 1–19 follow the bones as in World Tour: 1 pelvis, 2 waist, 3 chest, 4 neck, 5 head,
-  6 / 7 / 8 right shin, thigh and foot, 9–12 right hand, fingers, forearm and upper arm,
-  13 / 14 / 15 left shin, thigh and foot, 16–19 left forearm, hand, fingers and upper arm.
+  6 / 7 / 8 left shin, thigh and foot, 9–12 left hand, fingers, forearm and upper arm,
+  13 / 14 / 15 right shin, thigh and foot, 16–19 right forearm, hand, fingers and upper arm
+  (the sides were the other way round here until 2026-12-31; why, below).
   The arm chains are 12 → 11 → 9 → 10 and 19 → 16 → 17 → 18 (parents at `0x80047F0C`): the
   hand part (9, 17) turns about the wrist and the fingers (10, 18) are the far end, the only
   joints with a part fit (`0x80047F40`). In the bind pose the wrist joint is at y 7, part 9
   spans y −5 to 9 and part 10 y −8 to 1 (measured on the first four roster models, 2026-12-29).
+- **Left and right** are the wrestler's own. Every strike whose name gives a side uses the joints of that
+  side: the 18 with an L or R (Jab L 01 / 02 are 10, 9, 11 and Jab R is 18, 17, 16; also Clothesline,
+  Roundhouse High Kick, Thai Roundhouse Kick and Woman's Hard Slap) and the two apron kicks named in
+  Japanese (records 1683 / 1684), and so do the 8 of VPW2's named strikes that have limb joints. The
+  mesh agrees: in the bind pose the face and toes point to +z, so +x is the left. A wrestler's world joints
+  have x mirrored (`model_animate`), so at facing 0, looking along +z, the right hand is at +x.
 - 20 is the face, 21 an extra head piece (hood, hat, mask shell); both follow the head.
 - **22–24 are the other halves of the torso**: the pelvis is split into −x (1) and +x (22)
   halves, the waist and chest into front (2, 3) and back (23, 24). They follow bones 1–3. That
@@ -67,15 +74,15 @@ vertices follow the first slot listed, the next `header[3] & 15` the second.
 
 | Part slot | First group | Second group |
 |-----------|-------------|--------------|
-| 1 pelvis −x | 14 (left thigh) | – |
-| 22 pelvis +x | 14 | 7 (right thigh) |
+| 1 pelvis −x | 14 (right thigh) | – |
+| 22 pelvis +x | 14 | 7 (left thigh) |
 | 2 / 23 waist front / back | 3 (chest) | 1 (pelvis) |
 | 3 chest | 5 (head) | – |
 | 5 head | 3 (chest) | – |
-| 6 right shin | 7 (thigh) | 8 (foot) |
-| 13 left shin | 14 | 15 |
-| 11 right forearm | 12 (upper arm) | 9 (wrist) |
-| 16 left forearm | 19 | 17 |
+| 6 left shin | 7 (thigh) | 8 (foot) |
+| 13 right shin | 14 | 15 |
+| 11 left forearm | 12 (upper arm) | 9 (wrist) |
+| 16 right forearm | 19 | 17 |
 
 Unlike World Tour, the knee seam sits on the shin instead of the thigh, the neck has none, and
 the head and chest are joined directly. A one-sided seam (count 0 in one group) is normal here.

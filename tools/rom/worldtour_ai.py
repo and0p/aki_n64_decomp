@@ -4,7 +4,7 @@
 
 Writes the skill per difficulty level, the perception error limits and every weighted
 mode table used by the AI decision code (see games/worldtour/docs/ai.md).
-Nothing ROM-derived is committed; the JSON goes wherever the converter output lives.
+The JSON goes wherever the converter output lives.
 """
 import json
 import struct

@@ -385,7 +385,7 @@ enum Bits : u16 {
     Aerial = 0x4,           // Up on or diving off the turnbuckle or a ladder: the perch step 3 (state_0A, with location 0x800), the dive states 0x79-0x7D throughout, the ladder dive landing step (action_flags = 4).
     Down = 0x8,             // On the mat: set when an animation passes its 'ended' frame (anim_player 0x14, wrestler_tick) and, with Busy (0x09), by the lying / pin / ground-grapple states; dives mark a held opponent Down for the landing and clear it after.
     Sitting = 0x10,         // Down sitting up (end pose 44 / 45; anim_tags 'knocked onto butt and sitting in daze'): set by pose_lying_set_flags / the settle for poses 44-45, cleared for other lying poses; survives the per-frame clear.
-    Running = 0x20,         // Running: set every frame by state_03_run, state_04_run_rebound, state_9F_run_dodge and state_A5_run_to_side; cleared on the defender when a grapple catches it.
+    Running = 0x20,         // Running: set every frame by state_03_run, state_04_run_rebound, state_9F_run_leap_over and state_A5_run_to_side; cleared on the defender when a grapple catches it.
     Holding = 0x40,         // The attacker side of a pin, ground hold, carry or hold from behind (states 0x44 / 0x4A, 0x48, 0x81, 0x7F).
     Held = 0x80,            // The defender side of a pin, ground hold, carry or hold from behind (states 0x45 / 0x4B, 0x49, 0x82, 0x80).
     InHold = 0xC0,          // Group: either side of a pin / hold / carry / hold from behind. Tested whole far more often than either bit.

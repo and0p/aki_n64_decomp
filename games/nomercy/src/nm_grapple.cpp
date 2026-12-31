@@ -1058,11 +1058,11 @@ checks:
 // - A grab (grapple_flags 0x08) takes any candidate within 90 and within 227 (about 20 degrees) of
 //   straight ahead.
 // - A running reach (0x40): the move's joints against the target's joint 1 by the summed radii.
-// - Else (skipping one up a ladder past rung 3): a point ahead of the body at the right
-//   hand's height (its distance the body to the right hand less half the distance between the hands),
+// - Else (skipping one up a ladder past rung 3): a point ahead of the body at the left
+//   hand's height (its distance the body to the left hand less half the distance between the hands),
 //   against the target's joints 3 and 1 by the joint's radius (x 0.8 for joint 1) plus that half. In the
 //   ring a target up on the cage wall below 320 only.
-// - Instead of that point, two joints of the left arm against the target's joint 1: within 35 from
+// - Instead of that point, two joints of the right arm against the target's joint 1: within 35 from
 //   the apron (0x20), within 45 from the floor at one in the ring or on a raised place (never one
 //   on a ladder).
 s32 grapple_attempt_target(Wrestler *w) {
@@ -1132,13 +1132,13 @@ s32 grapple_attempt_target(Wrestler *w) {
                 return target;
             continue;
         }
-        const Vec3 *left_hand = wrestler_joint(w, 16), *right_hand = wrestler_joint(w, 8);
-        f32 half = (f32)((f64)dist_to(left_hand, right_hand) * 0.5);
-        f32 ahead = dist_to(right_hand, &w->point_120) - half;
+        const Vec3 *right_hand = wrestler_joint(w, 16), *left_hand = wrestler_joint(w, 8);
+        f32 half = (f32)((f64)dist_to(right_hand, left_hand) * 0.5);
+        f32 ahead = dist_to(left_hand, &w->point_120) - half;
         Vec3 offset = {0.0f, 0.0f, ahead};
         Vec3 reach_point;
         point_at_offset(&w->point_120, &offset, w->facing, &reach_point);
-        reach_point.y = right_hand->y;
+        reach_point.y = left_hand->y;
         f32 dist = dist_to(&reach_point, wrestler_joint(o, 2));
         if (dist <= mem_f32(0x8016B734 + 112u * (u32)target) + half) {
             if (!(w->location & location::InRing) || !(o->location & location::CageWall) || (f64)o->pos.y < 320.0)

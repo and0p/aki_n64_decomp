@@ -1015,9 +1015,10 @@ gen_sets_states = ["0x03 Running", "0x04 RunningRopeRebound", "0x0A TurnbucklePe
 
 [[func]]
 addr = 0x801118D8
-name = "corner_run_step"
-proto = "s32 corner_run_step(struct WrestlerCtx *ctx)"
-desc = "Run_step, and when it ends run_corner_stop (state 0x78). Decompiled 2026-11-03 (games/nomercy/src/nm_run.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: run_step(ctx, 1) and, when it ends, run_corner_stop (state 0x78). As Revenge corner_run_step (0x800B60C8), matched by call graph (score 0.98). Revenge: Matches World Tour corner_run_step (0x800B926C), call-graph score 0.93."
+name = "run_step_to_side"
+proto = "s32 run_step_to_side(struct WrestlerCtx *ctx)"
+desc = "Run_step, and when it ends run_side_stop (state 0x78). Decompiled 2026-11-03 (games/nomercy/src/nm_run.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: run_step(ctx, 1) and, when it ends, run_side_stop (state 0x78). As Revenge run_step_to_side (0x800B60C8), matched by call graph (score 0.98). Revenge: Matches World Tour run_step_to_side (0x800B926C), call-graph score 0.93."
+notes = "Renamed from corner_run_step (2026-12-30): the run is at a side of the ring, not at a corner."
 status = "likely"
 pair = { game = "revenge", addr = 0x800B60C8, method = "call graph (score 0.98)", status = "likely" }
 name_basis = ["code", "earlier_game"]

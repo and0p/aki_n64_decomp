@@ -1255,7 +1255,7 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `state_19_runner_hop_over` 0x800AAFC0 | `state_1A_runner_hop_over` 0x800A13DC | `state_1E_runner_hop_over` 0x800F0414 | `state_1E_run_hop_over` 0x800E7658 | `state_1E_run_hop_over` 0x800F50E0 | likely |
 | `state_27_settle_after_animation` 0x800ABA58 | `state_2B_settle_after_animation` 0x800A1D34 | `state_33_settle_after_animation` 0x800F0BEC | `state_30_settle` 0x800E7CA0 | `state_33_settle` 0x800F597C | likely |
 |  | `state_89_leap_over_downed_opponent` 0x800A64CC | `state_A2_leap_over_downed_opponent` 0x800F46F8 | `state_9E_leapfrog` 0x800EAD70 | `state_A0_leapfrog` 0x800F88BC | likely |
-|  | `state_8A_running_leap_over_downed_opponent` 0x800A65E8 | `state_A3_running_leap_over_downed_opponent` 0x800F4888 | `state_9F_run_dodge` 0x800EAEDC | `state_A1_run_dodge` 0x800F8A20 | likely |
+|  | `state_8A_running_leap_over_downed_opponent` 0x800A65E8 | `state_A3_running_leap_over_downed_opponent` 0x800F4888 | `state_9F_run_leap_over` 0x800EAEDC | `state_A1_run_dodge` 0x800F8A20 | likely |
 | `rope_rebound_slide` 0x800A5F00 | `rope_rebound_slide` 0x800A7968 | `rope_rebound_slide` 0x800F6270 | `rope_rebound_slide` 0x800EC2B0 |  | likely |
 | `state_12_run_knockout_fall` 0x800A9ED0 | `state_13_run_knockout_fall` 0x8009FC0C | `state_17_run_knockout_fall` 0x800EF604<br>`state_17_run_knockout_fall_body` 0x8011C714 | `state_16_run_knockout_fall` 0x8010E9AC | `state_17_run_knockout_fall` 0x801216FC | likely* |
 | `state_13_slumped_in_corner` 0x800A9F84 | `state_14_slumped_in_corner` 0x8009FCBC | `state_18_slumped_in_corner` 0x800EF624<br>`state_18_slumped_in_corner_body` 0x8011C77C | `state_18_corner_slump` 0x8010E9E8 | `state_18_corner_slump` 0x80121764 | likely* |
@@ -1274,8 +1274,8 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `run_step` 0x800B7A60 | `run_step` 0x800B4C60 | `run_step` 0x8011EFC0 | `run_step` 0x80110D7C | `run_step` 0x801242A4 | likely |
 | `run_collide` 0x800B8214 | `run_collide` 0x800B5340 | `run_collide` 0x8011F5D4 | `run_collide` 0x801112F0 | `run_collide` 0x80124AA8 | likely |
 |  | `run_target_downed` 0x800B678C | `run_target_downed` 0x8011F938 | `run_target_downed` 0x801117E4 | `run_target_downed` 0x80124E2C | likely |
-| `corner_run_step` 0x800B926C | `corner_run_step` 0x800B60C8 | `corner_run_step` 0x8011FA20 | `corner_run_step` 0x801118D8 | `corner_run_step` 0x80124F14 | likely |
-| `run_corner_stop` 0x800B8DD0 | `run_corner_stop` 0x800B5DC4 | `run_corner_stop` 0x8011FA68 | `run_corner_stop` 0x80111918 | `run_corner_stop` 0x80124F54 | likely |
+| `run_step_to_side` 0x800B926C | `run_step_to_side` 0x800B60C8 | `run_step_to_side` 0x8011FA20 | `run_step_to_side` 0x801118D8 | `run_step_to_side` 0x80124F14 | likely |
+| `run_side_stop` 0x800B8DD0 | `run_side_stop` 0x800B5DC4 | `run_side_stop` 0x8011FA68 | `run_side_stop` 0x80111918 | `run_side_stop` 0x80124F54 | likely |
 |  |  | `state_0D_shove_at_wall_attacker` 0x800EF524<br>`state_0D_shove_at_wall_attacker_body` 0x801297B0 | `state_0D_shove` 0x8011B5B0 | `state_0D_shove` 0x8012F7C4 | likely* |
 |  |  | `state_0E_shove_at_wall_defender` 0x800EF544<br>`state_0E_shove_at_wall_defender_body` 0x80129924 | `state_0E_shoved` 0x8011B934 | `state_0E_shoved` 0x8012F980 | likely* |
 |  | `state_85_roll_to_ring_side` 0x800A6244<br>`state_85_roll_to_ring_side_body` 0x800C1A24 | `state_9D_roll_to_ring_side` 0x800F4678<br>`state_9D_roll_to_ring_side_body` 0x8012C8A4 | `state_99_roll` 0x8011F590 | `state_9B_roll` 0x80132AA0 | likely* |

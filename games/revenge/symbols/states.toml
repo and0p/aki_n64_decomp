@@ -1151,7 +1151,7 @@ notes = "Renamed from state_69 (2026-12-10): checked against this game's code."
 [[func]]
 addr = 0x800A4F64
 name = "state_6A_running_flying_move"
-desc = "Handler of state 0x6A (running at a side in the ring, A, header trait 0x01000000, stopped at the ropes by run_corner_stop): runs its body, which keeps running (corner_run_step) until it takes off, then the flying move 231 aimed at the opponent."
+desc = "Handler of state 0x6A (running at a side in the ring, A, header trait 0x01000000, stopped at the ropes by run_side_stop): runs its body, which keeps running (run_step_to_side) until it takes off, then the flying move 231 aimed at the opponent."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B9E0, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
@@ -1482,7 +1482,7 @@ desc = "Handler of state 0x8A: a runner's jump over a downed wrestler in its pat
 status = "likely"
 pair = { game = "nomercy", addr = 0x800EAEDC, method = "table line-up, the functions paired by call graph (score 1.04)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-src_match = ["state_9F_run_dodge", "likely", "call graph (score 1.04)"]
+src_match = ["state_9F_run_leap_over", "likely", "call graph (score 1.04)"]
 proto = "void state_8A_running_leap_over_downed_opponent()"
 decomp = "games/revenge/src/rv_run.cpp"
 decompiled = "full"

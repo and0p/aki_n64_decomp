@@ -33,7 +33,7 @@ the function also sets a value the analysis cannot resolve.
 ### 0x03 Running
 
 - Handler `state_03_run` (confirmed, name from code+earlier_game, validated: recording)
-- Entered from: `input_run`, `run_collide`, `run_step`, `state_04_run_rebound`, `state_0C_whip_runner`, `state_1E_run_hop_over`, `state_9F_run_dodge`, `state_A5_run_to_side`
+- Entered from: `input_run`, `run_collide`, `run_step`, `state_04_run_rebound`, `state_0C_whip_runner`, `state_1E_run_hop_over`, `state_9F_run_leap_over`, `state_A5_run_to_side`
 - Moves to (in the handler itself): 0x01 Standing, 0x04 RunningRopeRebound
 - Animations:
   - 11745: standing on apron, holding the ropes
@@ -1224,7 +1224,7 @@ the function also sets a value the analysis cannot resolve.
 
 ### 0x9F RunningLeapOverDownedOpponent
 
-- Handler `state_9F_run_dodge` (likely, name from code, validated: none)
+- Handler `state_9F_run_leap_over` (likely, name from code, validated: none)
 - Entered from: `run_collide`
 - Moves to (in the handler itself): 0x03 Running
 - Animations:

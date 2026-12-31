@@ -335,7 +335,7 @@ decompiled = "full"
 [[func]]
 addr = 0x800DD188
 name = "state_6A_running_flying_move_body"
-desc = "Body of state 0x6A: runs on to the ropes at a side (corner_run_step) and then does move 231 at the opponent, aimed with dive_aim; hit test by special_move_kind; a miss hurts w, a hit ends in settle 0x2B."
+desc = "Body of state 0x6A: runs on to the ropes at a side (run_step_to_side) and then does move 231 at the opponent, aimed with dive_aim; hit test by special_move_kind; a miss hurts w, a hit ends in settle 0x2B."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013B9E0, method = "decompiled against it (games/revenge/src/rv_run.cpp)", status = "likely" }
 proto = "void state_6A_running_flying_move_body()"

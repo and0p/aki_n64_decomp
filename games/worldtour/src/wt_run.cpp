@@ -1244,7 +1244,7 @@ void state_74_intro_pose() {
 //   side angles (0x800E7030), or else with A: the dive (0x57) when the rope point ahead is within reach
 //   (390 with header trait 0x200, else 180) and at most 12 short; returns either way;
 // - both-in-the-ring is not tested for the flying move (0x5C): the wrestler in the ring, header trait 0x80000,
-//   run_flags 0x1 without 0x8, A pressed and run_corner_stop(w, 0): state 0x5C by wrestler_set_state;
+//   run_flags 0x1 without 0x8, A pressed and run_side_stop(w, 0): state 0x5C by wrestler_set_state;
 // - no run_attack_input, no 0x44 / L dodge / weapon cases; in the ring or on the floor: B at an opponent
 //   with flags_lo 0x10000 within 180 (A_OPP_DISTANCE) and 512 of the angle at 0x800F072C: 0x4F; B: 0x07;
 //   L or R: 0x06;
@@ -1308,7 +1308,7 @@ void run_inputs(Wrestler *w, Wrestler *o, u16 held, u16 pressed, s8 far) {
     // In the ring, header trait 0x80000, running at a side (run_flags 0x1 without 0x8), A pressed.
     if ((w->flags_lo & flags_lo::InRing) && (mem_u32(w->attrs + offsetof(WrestlerAttrs, traits)) & 0x80000) && (w->run_flags & run_flags::Directed) &&
         !(w->run_flags & run_flags::ToCorner) && (pressed & btn::A)) {
-        if (run_corner_stop(w, 0)) {
+        if (run_side_stop(w, 0)) {
             wrestler_set_state(w, state::RunningFlyingMove);  // 0x5C
             return;
         }
@@ -1337,13 +1337,12 @@ void run_inputs(Wrestler *w, Wrestler *o, u16 held, u16 pressed, s8 far) {
 }
 
 // N64 0x800B926C: run_step (buttons 0, running 1) and, when it did not change the state,
-// run_corner_stop(w, 1). 1 only when run_corner_stop is true: a state changed by run_step returns 0.
-// Revenge: corner_run_step (0x800B60C8). Takes w alone (run_step takes no opponent here); the corner stop
-// is run_corner_stop (Revenge's run_corner_stop).
-s32 corner_run_step(Wrestler *w) {
+// run_side_stop(w, 1). 1 only when run_side_stop is true: a state changed by run_step returns 0.
+// Revenge: run_step_to_side (0x800B60C8). Takes w alone (run_step takes no opponent here).
+s32 run_step_to_side(Wrestler *w) {
     if (run_step(w, 0, 1))
         return 0;
-    if (run_corner_stop(w, 1))
+    if (run_side_stop(w, 1))
         return 1;
     return 0;
 }
@@ -1565,8 +1564,8 @@ void state_63_roll_out_of_ring() {
 // - `kind` 0: 1 when that is in [130, 180) (near the ropes), else 0.
 // - Other kinds: at 180 or more, the wrestler is moved back to 180 on that axis (wrestler_translate) and 1 is
 //   returned, else 0.
-// Revenge: run_corner_stop (0x800B5DC4).
-s32 run_corner_stop(Wrestler *w, s16 kind) {
+// Revenge: run_side_stop (0x800B5DC4).
+s32 run_side_stop(Wrestler *w, s16 kind) {
     f32 distance_out;  // sp+52
     switch (w->dir) {
     case 0: distance_out = w->point_120.z; break;
@@ -1601,9 +1600,9 @@ s32 run_corner_stop(Wrestler *w, s16 kind) {
 }
 
 // N64 0x800BF43C: the body of state 0x5C: a run at a side that ends in move slot 180, a dive at the opponent.
-// Revenge: state_6A_running_flying_move_body (0x800DD188). corner_run_step takes only w; no frame-bit clear;
+// Revenge: state_6A_running_flying_move_body (0x800DD188). run_step_to_side takes only w; no frame-bit clear;
 // the hit test is special_move_kind(w); the flight is aerial_step; a miss ends in dive_crash; settle is 0x27.
-// - Step 0: corner_run_step each frame; once it returns non-zero: move slot 180, its animation (mode 1),
+// - Step 0: run_step_to_side each frame; once it returns non-zero: move slot 180, its animation (mode 1),
 //   move_stat_count, dive_aim toward the opponent (result not used), step 1; done.
 // - Step 1: special_move_kind: step 2.
 // - Steps 1-2: aerial_step. At the end of the animation the last frame; still in step 1 (missed)
@@ -1611,7 +1610,7 @@ s32 run_corner_stop(Wrestler *w, s16 kind) {
 void state_5C_running_flying_move_body() {
     switch (g_cur_wrestler->state_step) {  // lh, compared with 0, 1, 2
     case 0:
-        if (corner_run_step(g_cur_wrestler) != 0) {
+        if (run_step_to_side(g_cur_wrestler) != 0) {
             wrestler_start_move(g_cur_wrestler, g_cur_slot, 180);
             s16 anim = move_anim_id(g_cur_wrestler, 0);
             wrestler_set_anim(g_cur_wrestler, anim, 1);

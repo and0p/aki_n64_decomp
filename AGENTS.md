@@ -34,8 +34,9 @@ The id is the folder name under `games/` and the `--game` value every tool takes
 - `tools/`: `decomp/` (generators, checks, batch tools), `sym/` (the symbol index, matchers,
   `games.py` with every per-game fact and path helper), `ida/`, `rom/`.
 - `_local/` (git-ignored): everything derived from a ROM or generated locally (IDA databases
-  `ida_<id>/`, the index `sym/<id>.sqlite`, viewer pages, batch scratch). Nothing ROM-derived is
-  committed, ever.
+  `ida_<id>/`, the index `sym/<id>.sqlite`, viewer pages, batch scratch). No ROM, RAM
+  snapshot or art from a ROM (models, textures, animation poses, sound, music) is committed, ever.
+  Constants are fine.
 
 ## Decisions
 
