@@ -151,7 +151,8 @@ Per slot: a press counter (0x80159420), a raw press counter (0x80159430) and a c
 
 - A press of A / B / L / R only counts when the cooldown is 2 or more, so **presses must be at least
   3 frames apart**: a counted press resets the cooldown to 0, and the next two frames only raise it.
-- Counted presses add up to a threshold set by the state: the ground grapple 0x47 needs **8**; the pin
+- Counted presses add up to a threshold set by the state: the ground grapple 0x47 needs **8** (only
+  its drag, step 4, counts presses); the pin
   (0x45 / 0x4B) depends on the referee's count for this wrestler: **2 at count 0, 1 at count 1, and at
   count 2 every press, worth 2 or (16+ frames into the count) 3**; anything else **4**.
 - Reaching the threshold resets the counter and returns 1 (one step), 3 (two) or 4 (three); the pin

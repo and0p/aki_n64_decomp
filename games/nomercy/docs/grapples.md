@@ -21,7 +21,7 @@ from 0x22 (A alone) starts 0x50.
   `grapple_attempt_target` looks for a wrestler in reach (`hit_candidates`), and a hit goes to
   `grapple_attempt_resolve`. From the floor at someone in the ring or on a raised place, the test
   `grapple_attempt_from_floor` picks the reach 11901 in step 3.
-- **Whiff:** the animation of step 4 (or 5, a running attempt past the hold frame) ends, then 0x30 and standing.
+- **Whiff:** the animation of step 4 (or 5, a running attempt past the hit window) ends, then 0x30 and standing.
 - The moves 86 / 88 / 90 / 92 / 94 are the grabs of a running opponent and 96 the two-man grab
   (attempt animations through `move_anim_id`).
 
@@ -192,7 +192,8 @@ Then:
   lock-up (0x51 step 2, grapple_flags 0x880 plus the strong bit): grapple moves that chain into another
   grapple (`move_chain_check`); some chain into a second move through **0x5D / 0x5E**.
 - **A reversal out of a carry or pick-up, or a chained follow-up**: 0x5F / 0x60 (`move_chain_check`, `state_82_carried`,
-  `state_39_pickup_defender`).
+  `state_39_pickup_defender`). Out of a carry it is the carried wrestler's own move from slot 168; of the three moves the
+  roster has there, two go on into a pin of the carrier (record flag 0x200).
 - `move_aftermath_check`: bleeding or a TKO stagger after a move (World Tour's rules).
 
 ## The whip: 0x0B / 0x0C
@@ -240,22 +241,31 @@ units** from the corner it runs toward uses the one try and rolls `chance_roll` 
 
 ## Ground grapples, pick-ups and carries
 
-- **Ground grapple:** A by a downed opponent: 0x46 (stepping into place at the head or legs, 12168 /
-  15909) with 0x47 (15910), then what the move's record says: the hold **0x48 / 0x49** (15911 / 15912;
-  action_flags 0x40 / 0x80) or the pin pair **0x4A / 0x4B**. The submission and its escape are in
+- **Ground grapple:** A by a downed opponent: 0x46 (stepping into place at the head or legs, 12168,
+  then the move's own animation) with 0x47 (that + 1), then what the move's record says: the hold **0x48 / 0x49**
+  (action_flags 0x40 / 0x80) or the pin pair **0x4A / 0x4B**. For one move, Head Pound, these are 15909 / 15910 and
+  the hold 15911 / 15912. The submission and its escape are in
   `pins_and_holds.md`. `ground_grapple_start` picks the move by head / legs, face up / down and
   whether the opponent lies flat or sits up / is on all fours (action_flags 0x10): eight moves, 236-250.
 - **Pick-up:** R by a downed opponent (AI mode 19): 0x38 / 0x39, resisting at `chance_roll` kind
-  11 (spirit 100 / 80 / 60 / 40 / below → 600 / 400 / 300 / 200 / 100). When the roll succeeds, one
-  lying face down is held in the squatting rear grapple (11909 / 11910) and answers with its own move 84
-  or 85 (0x5F / 0x60).
+  11 (spirit 100 / 80 / 60 / 40 / below → 600 / 400 / 300 / 200 / 100). There is no roll at 129 health or more, for a
+  ringside ally, or when only the attacker is in finisher mode. When it succeeds, one lying face down or on all fours
+  is held in the squatting rear grapple (11909 / 11910) and answers with its own move 84 (750 in 1000) or 85 (0x5F /
+  0x60); one lying face up or sitting gets up and leaves the attacker off balance (0x33: 12182, 12184, 12214 and 12216
+  end in pose 3).
 - **Lifts and carries:** 0x34 held upside down (12076, dropped 12081; escape_time op 7); 0x7F / 0x80 the
   hold from behind (0x80 struggles 12642, breaks out 12648, is let go 12646, escape_time op 5); 0x81 / 0x82 the carry
   (escape_time op 6); lifting at `chance_roll` kind 10 (1000 in finisher mode, else by the size
   difference attrs +0x15 / 3 and the other's health).
+  **A bug of the game:** `state_81_carry` ends the lift on one tick and sets `Holding | BreakUpTarget` only from the next.
+  On that tick (the 75th) the carrier is not Busy either, so a third wrestler's ordinary strike knocks them away, and
+  nothing tells the carried one: 0x82 goes on in the air until `escape` runs out, then 0x5F / 0x60 plays with move 168
+  on the former carrier wherever they stand, who takes the damage. Seen in the real game 2026-12-31 (replay `Carrier
+  Struck As The Lift Ends, Carried Man Hangs In The Air`, tag BUG): 143 ticks in the air, the carrier hurt from about
+  125 away.
 - **Corner:** 0x3F reversing in the corner and throwing the other wrestler there instead (12082),
   0x3E the flip into the corner hang (12074; swapped 12083), 0x3A / 0x3C / 0x40 pulling out of the corner,
-  setting up on the top turnbuckle, pulling down from the hang (table below).
+  turning round in the corner, pulling down from the hang (table below).
 - **Double teams:** 0x83 / 0x84 / 0x85 (`grapple_double_team_check`, the partner joins a lock-up).
 
 ### Double teams (code 2026-11-02)
@@ -288,7 +298,9 @@ and the rear bit otherwise; `stats_count` records the move against the opponent.
 (`double_team_slide`); step 2 runs `state_bounds`, `move_table_break` and `move_event`. The joiner (0x84)
 plays its side and gains spirit by the move record's +0x07; the held wrestler (0x85) is moved to the
 attacker's pelvis and ends with `move_event(31232)`.
-- **Drag:** 0xD0 pulling the opponent along (12042), 0xD1 being dragged (12041 / 12043).
+- **Drag:** 0xD0 pulling the opponent through a doorway to another area (12040, then 12042: 10 steps of 9, then
+  `area_change`), 0xD1 being dragged (12041 / 12043). C-down in the lock-up starts it only at a wall that is a doorway
+  (+0x28 0x200, `lockup_place_move`); without one the same press is the whip.
 
 ## Small paired moves: 0x3A-0x41 (read 2026-11-02)
 
@@ -299,7 +311,7 @@ attacker's animation + 1 and settles by the end pose (`move_event` 0x200).
 | Pair | Control | What it is |
 |---|---|---|
 | 0x3A / 0x3B | **R** at an opponent slumped in the corner (frame_flags 0x01, not 0x02), both in the ring, within 120 (`input_r`) | pulling it out of the corner (12066, or 12068 on an opponent with pose_flags 0x01) |
-| 0x3C / 0x3D | **L** at the same slumped opponent (`input_l`, and the C-button code beside `input_c_left_held`); within 85 of a dazed opponent (0x32) it is 0x97 / 0x98 instead | setting it up on the top turnbuckle (12070 / 12072) |
+| 0x3C / 0x3D | **L** at the same slumped opponent (`input_l`, and the C-button code beside `input_c_left_held`); within 85 of a dazed opponent (0x32) it is 0x97 / 0x98 instead | turning it round in the corner (12070, or 12072 on one with pose_flags 0x01). Nobody goes up the turnbuckle: 12071 ends in pose 8 and 12073 in pose 7, and `wrestler_settle_pose` puts both back in the slump (0x18 step 3) with pose_flags 0x01 set or cleared (end poses read from the ROM 2026-12-31) |
 | 0x3E / 0x3F | **L in a front lock-up on an opponent slumped in the corner** (`lockup_input`, grapple_flags 0x100 without 0x80; corrected 2026-11-03 from the asm: the test sits in the corner branch, so it needs the corner) | the flip into the corner, hung upside down by the legs: 0x3E 12074, 0x3F the attacker's animation + 1 (12075), then 0x34 hanging (12076, dropped 12081) |
 | 0x3F reversed | the held wrestler has reversal_flags 0x02 / 0x04 | 0x3F plays 12082 and re-pairs 0x3E / 0x3F the other way round; 0x3E then plays 12083 |
 | 0x40 / 0x41 | **L or R** at an opponent with frame_flags 0x08 (hanging in 0x34, or 0x2D), and `grapple_attempt_resolve` on a defender in 0x34 | pulling the hanging opponent down out of the corner (12077) |

@@ -616,7 +616,7 @@ s32 input_l(u32 ctx) {
     if ((o->frame_flags & frame_flags::CornerSlumped) && !(o->frame_flags & frame_flags::CornerSlumpRising) && (w->place_action_flags & o->place_action_flags & place_action_flags::InRing) &&
         (f64)mem_f32(ctx + 0x30) < 120.0) {
         weapon_release(w);
-        wrestler_pair_set_state_move(w, state::CornerPlaceOnTopAttacker, o, state::CornerPlaceOnTopDefender);
+        wrestler_pair_set_state_move(w, state::CornerTurnRoundAttacker, o, state::CornerTurnRoundDefender);
         return 1;
     }
     if ((o->frame_flags & frame_flags::HeldUpsideDown) && (w->place_action_flags & o->place_action_flags & place_action_flags::InRing) && (f64)mem_f32(ctx + 0x30) < 120.0) {

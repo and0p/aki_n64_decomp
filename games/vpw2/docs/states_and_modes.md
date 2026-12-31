@@ -120,8 +120,8 @@ first entry here that uses the handler. The third column gives No Mercy's number
 | 0x3C | `state_3C_pickup_defender` | 0x39 PickUpDownedOpponentDefender | functions paired (likely) |
 | 0x3D | `state_3D_pull_down` | 0x3A CornerPullDownAttacker | alignment, 1.50 |
 | 0x3E | `state_3E_pair_receiver` | 0x3B CornerPullDownDefender | functions paired (likely) |
-| 0x3F | `state_3F_place_up` | 0x3C CornerPlaceOnTopAttacker | alignment, 1.50 |
-| 0x40 | `state_3E_pair_receiver` | 0x3D CornerPlaceOnTopDefender | functions paired (likely) |
+| 0x3F | `state_3F_corner_turn_round` | 0x3C CornerTurnRoundAttacker | alignment, 1.50 |
+| 0x40 | `state_3E_pair_receiver` | 0x3D CornerTurnRoundDefender | functions paired (likely) |
 | 0x41 | `state_41_corner_hang_flip` | 0x3E LockupCornerHangFlipAttacker | alignment, 1.50 |
 | 0x42 | `state_42_corner_reversal` | 0x3F LockupCornerHangFlipDefender | functions paired (likely) |
 | 0x43 | `state_43_yank_down` | 0x40 YankDownAttacker | alignment, 1.50 |

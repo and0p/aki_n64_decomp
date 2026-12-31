@@ -1994,7 +1994,7 @@ gen_sets_states = ["0x2D KnockedDown", "0x63 HitWhileDown", "0x70 KnockedOverTop
 addr = 0x8013D630
 name = "input_apron_moves"
 proto = "s32 input_apron_moves(struct WrestlerCtx *ctx)"
-desc = "A at the ropes (from in the ring), on the apron or at a raised place's edge. Unless over-the-top rules (0x400): at an opponent on the floor or a raised place (0x44) from the ropes' side (+0x26 0x02) the weapon drops and the step up onto the ropes (0x72: a taunt, or with trait 0x1000 the springboard aerial, move 268); with trait 0x8000 from the apron's edge (0x04 with a way down) and the d-pad toward it the jump down onto it (0x75); at one on the floor from a raised place's edge (0x10E0 with a way down, the d-pad toward it, the opponent more than 100 degrees off the wall's normal, i.e. beyond the wall) the dive from there (0xC0). Then the springboard / apron grapple apron_grapple_start allows at an opponent in the ring, from the apron's way in with the d-pad toward it, when w may act (0x77, move_num). Last, with trait 0x2000, a straight d-pad at the ropes at a downed opponent in the ring: the slingshot (0x73, dir the joint zone, weapon dropped). Decompiled 2026-11-03 (games/nomercy/src/nm_stand.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: from standing with the opponent on the floor or the announce table (0x44): 0x72, 0x75 with attrs +0x38 0x8000; 0xC0 from a raised place's edge at one on the floor; then apron_grapple_start (moves 273 / 274 / 275 / 281) and 0x77 when the opponent is in the ring. As Revenge input_apron_moves (0x800DE9C0), matched by call graph (score 0.92). Revenge: Matches World Tour input_apron_moves (0x800B93F0), call-graph score 1.17."
+desc = "A at the ropes (from in the ring), on the apron or at a raised place's edge. Unless over-the-top rules (0x400): at an opponent on the floor or a raised place (0x44) from the ropes' side (+0x26 0x02) the weapon drops and the step up onto the ropes (0x72: a taunt, or with has_move_a 0x1000 the springboard aerial, move 268); with has_move_a 0x8000 from the apron's edge (0x04 with a way down) and the d-pad toward it the jump down onto it (0x75); at one on the floor from a raised place's edge (0x10E0 with a way down, the d-pad toward it, the opponent more than 100 degrees off the wall's normal, i.e. beyond the wall) the dive from there (0xC0). Then the springboard / apron grapple apron_grapple_start allows at an opponent in the ring, from the apron's way in with the d-pad toward it, when w may act (0x77, move_num). Last, with has_move_a 0x2000, a straight d-pad at the ropes at a downed opponent in the ring: the slingshot (0x73, dir the joint zone, weapon dropped). Decompiled 2026-11-03 (games/nomercy/src/nm_stand.cpp, from the code and asm). Earlier notes: Checked against No Mercy's code 2026-11-02: from standing with the opponent on the floor or the announce table (0x44): 0x72, 0x75 with attrs +0x38 0x8000; 0xC0 from a raised place's edge at one on the floor; then apron_grapple_start (moves 273 / 274 / 275 / 281) and 0x77 when the opponent is in the ring. As Revenge input_apron_moves (0x800DE9C0), matched by call graph (score 0.92). Revenge: Matches World Tour input_apron_moves (0x800B93F0), call-graph score 1.17."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800DE9C0, method = "call graph (score 0.92)", status = "confirmed" }
 name_basis = ["code", "earlier_game"]
@@ -2021,7 +2021,7 @@ gen_sets_states = ["0x03 Running", "0x9E LeapOverDownedOpponent"]
 addr = 0x8013E280
 name = "input_climb_turnbuckle"
 proto = "s32 input_climb_turnbuckle(struct WrestlerCtx *ctx)"
-desc = "At a free corner the d-pad points at (0x8014D228 by corner). In the ring: C-down with a dive available (climb_check) climbs up for it (0x0A, move_num); A with trait 0x4000 at a downed opponent in the ring, 0x74 (weapon dropped); the control stick pushed (stick_pushed) gives the corner taunt 0x1C, or with a weapon the plain taunt 0x1B, unless role_flags 0x01. On the apron, C-down with a dive available and the d-pad along it (0x8014DF6C by side) climbs the corner ahead when it is free. Decompiled 2026-11-03 (games/nomercy/src/nm_stand.cpp, from the code and asm)."
+desc = "At a free corner the d-pad points at (0x8014D228 by corner). In the ring: C-down with a dive available (climb_check) climbs up for it (0x0A, move_num); A with has_move_a 0x4000 at a downed opponent in the ring, 0x74 (weapon dropped); the control stick pushed (stick_pushed) gives the corner taunt 0x1C, or with a weapon the plain taunt 0x1B, unless role_flags 0x01. On the apron, C-down with a dive available and the d-pad along it (0x8014DF6C by side) climbs the corner ahead when it is free. Decompiled 2026-11-03 (games/nomercy/src/nm_stand.cpp, from the code and asm)."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800DF5C4, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["code"]
@@ -2095,7 +2095,7 @@ name_basis = ["earlier_game"]
 decomp = "games/nomercy/src/nm_stand.cpp"
 decompiled = "full"
 validated = "recording"
-gen_sets_states = ["0x09 ApronDodge", "0x1D DuckingRunner", "0x3C CornerPlaceOnTopAttacker", "0x3D CornerPlaceOnTopDefender", "0x40 YankDownAttacker", "0x41 YankDownDefender", "0x42 CoverFromStanding", "0x43 PinStartDefender", "0x6B GrappleEvade", "0x8B WeaponDrop", "0x97 SpinDazedOpponentAttacker", "0x98 SpinDazedOpponentDefender"]
+gen_sets_states = ["0x09 ApronDodge", "0x1D DuckingRunner", "0x3C CornerTurnRoundAttacker", "0x3D CornerTurnRoundDefender", "0x40 YankDownAttacker", "0x41 YankDownDefender", "0x42 CoverFromStanding", "0x43 PinStartDefender", "0x6B GrappleEvade", "0x8B WeaponDrop", "0x97 SpinDazedOpponentAttacker", "0x98 SpinDazedOpponentDefender"]
 
 [[func]]
 addr = 0x8013F538
@@ -2114,7 +2114,7 @@ gen_sets_states = ["0x1B Taunt", "0x50 GrappleAttempt"]
 addr = 0x8013F820
 name = "corner_free"
 proto = "s32 corner_free(const struct Wrestler *w)"
-desc = "Returns 1 when no wrestler with the same corner (dir) is slumped in it, perched, corner-taunting, doing the corner aerial, or held upside down."
+desc = "Returns 1 when no wrestler (the caller not skipped) with the same corner (dir) is slumped in it, perched, corner-taunting, doing the corner aerial, or held upside down."
 status = "confirmed"
 pair = { game = "revenge", addr = 0x800E07DC, method = "same name, in from_revenge.toml (the description no longer says how it was matched)", status = "confirmed" }
 name_basis = ["earlier_game"]

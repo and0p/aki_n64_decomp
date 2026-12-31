@@ -720,7 +720,7 @@ s32 result_stats_record(const s32 *winners, const s32 *losers, u32 code) {
 }
 
 // N64 0x801199F0: after a fall: 1 when another wrestler takes the loser's place.
-// - In tag / elimination matches (0x4000): the next entrant (0x80159214 of 0x80159210), or with teams
+// - In elimination matches (0x4000): the next entrant (0x80159214 of 0x80159210), or with teams
 //   (0x4000000) the team's next member.
 // - Otherwise, and when slot 0 is out under rule 0x100000 or type 0x400000: the slot clears
 //   (team_member, ally_id, ally_attire) and 0.
@@ -769,8 +769,8 @@ s32 elimination_record(s32 slot) {
 
 // N64 0x8011723C: marks `slot` out (end_flags 0x01) and says whether the fall ends the match.
 // - 1 in the 0x3B000 match types.
-// - 0 outside tag / handicap (0x4000).
-// - In a tag match 1 when slot 0 loses under rules 0x100000 or type 0x400000.
+// - 0 outside elimination (0x4000).
+// - In elimination 1 when slot 0 loses under rules 0x100000 or type 0x400000.
 // - With type 0x4000000 (teams): 0 unless three slots have entrant_flags 0x04 and this one too, then 1
 //   when fewer than two slots are still in (out but fresh or run-ins count as in).
 // - Otherwise 0 while entrants are left, else 1 when fewer than two are in.
@@ -1205,7 +1205,8 @@ void match_tick() {
         return;
     case 4: {
         // The end: play goes on while the timer runs; from 91 a button (0xD00F) ends it (or starts the
-        // replay under frame_bits 0x100), 271 ends it without the replay (181 in the attract demo); at the end
+        // replay under frame_bits 0x100), 271 ends it when there is no such replay (181 in the attract demo).
+        // With one the timer is held at 271 and only a button ends it, pressed while the replay plays. At the end
         // match flag 0x80 and the results copy (0x80097FB8) unless 0x8015920C says not to.
         if (g_match_flags[1] & match_flags1::TimeUp) {
             wrestlers_update_all(1);

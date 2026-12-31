@@ -644,7 +644,7 @@ namespace dive_flags {
 enum Bits : u8 {
     ReachCut = 0x1,          // the dive's distance was cut short to the move's reach
     DownedTargetDive = 0x2,  // a dive at a lying opponent (moves 261 / 262 / 264)
-    HitStanding = 0x4,       // a DownedTargetDive landed on a wrestler not lying or paired
+    HitStanding = 0x4,       // a DownedTargetDive landed on a wrestler not lying or paired; not reached with the game's data (one-frame windows, on which only those lying are taken)
     Landed = 0x8,            // the dive / aerial hit someone
     TargetKeptDown = 0x10,   // the target stays down for this diver
     BrokeUpPair = 0x20,      // the DownedTargetDive landed on a pin / ground-hold pair and broke it up

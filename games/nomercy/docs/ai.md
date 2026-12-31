@@ -726,7 +726,7 @@ distant opponent) 300, 200, 100, 0.
 | +38 | "Ring out", 0 calm to 3 very rough, 4 dives: weapons and fighting outside (armed checks, the floor, count-outs, chasing outside); 3 a special weapon behaviour |
 | +39 | "Appeal", 0 often to 2 never: specials and finishers (SPECIAL, taunts, special moves) |
 
-Trait bits in attrs +0x38 enable move kinds (rope moves 0x400000, running at a downed opponent 0x2000 /
+The has-move bits in attrs +0x38 enable move kinds (rope moves 0x400000, running at a downed opponent 0x2000 /
 0x40000 / 0x4000, lock-up finishers 0x1000000, apron dives 0x10000 ...; the CPU's move lists above).
 `ai_decide_vs_carried` (0x800F7AAC, read 2026-11-02, with a carried opponent): in the ring without the
 over-the-top rule, 0x400000 gives a 50% mode 67; near the CPU's corner point (within its radius + 50)

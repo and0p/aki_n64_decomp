@@ -2940,7 +2940,7 @@ u8 cover_try(Wrestler *w, Wrestler *o, f32 distance) {
 // - Then weapon_release and the pair goes to states 0x30 / 0x31. Returns 1 when it starts.
 // No Mercy: input_c_left_held (0x8013EE00). There the flip (0x36 / 0x37, reach by
 // body_in_reach 100) is one case of C-left: before it the guest referee's calls and the
-// weapon use, after it the spin of a dazed opponent (Revenge does that in input_l), the place-on-top at a
+// weapon use, after it the spin of a dazed opponent (Revenge does that in input_l), the corner turn of a
 // slumped one, the guest referee's fouls and count, and a taunt.
 u8 input_flip_opponent(Wrestler *w, Wrestler *o, u16 buttons, u32 opp_rec) {
     if (!(buttons & btn::CLeft))

@@ -485,16 +485,16 @@ the function also sets a value the analysis cannot resolve.
 - Entered from: `input_r`
 - Moves to (in the handler itself): -
 
-### 0x3C CornerPlaceOnTopAttacker
+### 0x3C CornerTurnRoundAttacker
 
-- Handler `state_3C_place_up` (likely, name from tag+code, validated: none)
+- Handler `state_3C_corner_turn_round` (likely, name from tag+code, validated: none)
 - Entered from: `input_c_left_held`, `input_l`
 - Moves to (in the handler itself): -
 - Animations:
   - 12070: adjusting or arrangin something chest height
   - 12072: placing or moving someone or something chest high
 
-### 0x3D CornerPlaceOnTopDefender
+### 0x3D CornerTurnRoundDefender
 
 - Handler `state_3B_pair_receiver` (likely, name from code, validated: none)
 - Entered from: `input_c_left_held`, `input_l`

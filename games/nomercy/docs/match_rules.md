@@ -279,15 +279,15 @@ had none (`tag_state` counted up for the two legal men, as `tag_rules_check` say
 ## The result (`match_result`, 0x80117438)
 
 Read from the code 2026-11-02 (a first pass: the per-side sums are clear, some stat arrays are not
-named yet). It builds three slot lists on the stack (side A, side B, and everyone in play) and ends with
-`match_record_fall(winners, losers, code, ...)`; when the winners and losers are the same list
-(everyone) the code carries 0x1000, **a draw**. For each slot in play (roster_id not −1, role_flags 0x10)
+named yet). It builds two slot lists on the stack (side A and side B; a third stays empty) and ends with
+`match_record_fall(winners, losers, code, ...)`; for **a draw** the empty list is passed for both and the
+code carries 0x1000. For each slot in play (roster_id not −1, role_flags 0x10)
 it adds to its side: health, the count of its wrestlers **outside** (location & 3 == 0), a per-slot score
 (0x80159218) and a per-slot statistic (0x8009FDF8). The side comes from a per-slot bit (0x10 << slot,
 table 0x8014636C).
 
-- **The guest referee's call (0x800000):** with all four slots in play and none flagged, everyone is
-  recorded (0x10400); otherwise the slot with end_flags 0x200 decides the side.
+- **The guest referee's call (0x800000):** with every legal wrestler flagged (end_flags 0x200), the
+  guest referee is recorded as the winner over them (0x810400); otherwise the flagged one loses.
 - **Count-out (0x80000):**
   - triple threat (g_match_type 0x8000) and elimination (0x4000): nobody inside → **a draw** (0x81400); one
     inside → he wins (0x80400); more inside → those outside lose and play goes on;
@@ -305,7 +305,7 @@ table 0x8014636C).
 Decompiled 2026-11-03 from the asm (`games/nomercy/src/nm_frame.cpp`), which corrects three details: in triple threat
 and elimination matches (types 0xC000) side A is the wrestlers **inside** and B those outside, so a
 count-out with one wrestler inside gives it the win (0x80400) and with several inside only records the
-ones outside as losers (play goes on); the "everyone" list of a draw is empty (nobody is recorded as
+ones outside as losers (play goes on); both lists of a draw are empty (nobody is recorded as
 winner or loser); and with every legal man flagged by the guest referee the referee is recorded over
 them (0x810400). The guest referee's call with one beaten fighter is seen in the 2026-12-25 replays (cause 0x810421):
 the other fighter wins.
@@ -325,11 +325,12 @@ by the score, and the 0x200000 type (probably a "decision" setting) goes to heal
 
 - Decompiled and trace-checked through a singles pin 2026-11-02 (`games/nomercy/src/nm_frame.cpp`): match_end
   (the cause -> code map, saved_end_flags, the loser falls to its pair_other), wrestler_out_ends_match
-  (0 in singles: the fall is recorded, match_end_start is not called), match_record_fall (the fall
+  (1 in singles: the fall is recorded with 0x400 and match_end_start is called), match_record_fall (the fall
   times 0x8009FE58, the cause word 0x800A10EC with the winner / loser bits 0x8014637C / 0x80146384,
   the health gap 0x80159208 x 100 / 255, the fall count 0x800A8784), match_events, match_tick's
   phases 3 (the event slot 0x801591E8, the end timer) and 4 (a button from frame 91 or frame 271 ends
-  it, then match flag 0x80 and the results copy to 0x80097FB8). The tag / elimination / multi-fall
+  it; with an end-of-match replay on offer, frame_bits 0x100, only a button does: the first starts the replay, one while
+  it plays ends it; then match flag 0x80 and the results copy to 0x80097FB8). The tag / elimination / multi-fall
   branches and match_result are decompiled since, and recordings run them.
 - `match_result`'s words (code 2026-11-02): 0x80159218 is the per-slot **falls won** count (`fall_count_add`:
   a TKO, a count-out under rule 0x80000, a submission, `match_end`); 0x8009FDF8 is the first of three 4 x 4

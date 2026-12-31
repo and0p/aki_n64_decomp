@@ -45,7 +45,7 @@ enum : u32 {
     A_COUNTOUT_SHOWN = 0x8016B578,   // s32: the count-out number shown
     A_COUNTOUT_CLOCK = 0x801591EC,   // s32[3]: the count-out's clock (minutes, seconds, frames)
     A_COUNTOUT_COUNTS = 0x80146568,  // s32[3]: counts by option: 0, 10, 20
-    A_TIME_LIMITS = 0x80146574,      // s8[6]: minutes by time-limit option (1-5: 5, 10, 15, 30, 60)
+    A_TIME_LIMITS = 0x80146574,      // s8[8]: minutes by time-limit option (0 no limit, reads 60; 1-7: 5, 10, 15, 30, 60, 3, 1)
 };
 
 inline Wrestler *wrestler(s32 slot) { return &g_wrestlers[slot]; }

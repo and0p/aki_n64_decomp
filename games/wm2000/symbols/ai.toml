@@ -812,7 +812,7 @@ notes = "Renamed from ai_mode_87 (2026-12-12): checked against this game's code.
 [[func]]
 addr = 0x80118020
 name = "ai_mode_88_corner_set_up"
-desc = "Presses L, waits through state 0x3F (place_up), then returns to the mode kept in AiBlock +0x68 (at step 1 when that is mode 2); not reaching 0x3F clears +0x68 and goes to think."
+desc = "Presses L, waits through state 0x3F (the corner turn), then returns to the mode kept in AiBlock +0x68 (at step 1 when that is mode 2); not reaching 0x3F clears +0x68 and goes to think."
 status = "likely"
 pair = { game = "nomercy", addr = 0x80109008, method = "decompiled against it (games/wm2000/src/wm_ai.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

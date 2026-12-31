@@ -435,7 +435,8 @@ Royal Rumble P1vP2vP3vP4
 ```text
 Exhibition Triple Threat P1vsP2vsP3
 ├─ In Reach (Triple Threat) (setup)
-│  └─ Third Man Breaks Up Pin / Pin Wins
+│  ├─ Third Man Breaks Up Pin / Pin Wins
+│  └─ Carrier Struck As The Lift Ends, Carried Man Hangs In The Air (BUG)
 ├─ One Counted Out And Kept Out, Play Goes On / Two Counted Out, Last One Wins / All Three Counted Out
 └─ Rope Push Away From Third Man / Rope Push Into Third Man
 Exhibition Handicap P1&P2vsP3
@@ -452,6 +453,9 @@ Exhibition Falls Count Anywhere P1vsP2
   turns to P1 with C-right.
 - `Both Grab A Runner` needs both A presses on the same tick, with both partners facing the runner.
 - A third man's ordinary strike goes through a man in a lock-up; only his break-up strike on a pin or hold lands.
+- `Carrier Struck As The Lift Ends, Carried Man Hangs In The Air` shows a bug of the game itself, and has the tag `BUG`.
+  P3 presses strike 62 or 63 ticks after the carry starts, so that it lands on the one tick (the 75th) between the lift's
+  end and P1 being marked as holding. The write to P2's health is only so that the lift works.
 - Left out as repeats (no new code, no new outcome): a pin backstage, a strike that hits one's own partner. The
   handicap match's run-in is CPU-controlled and Survival is played against the CPU: both wait for the CPU matches.
 

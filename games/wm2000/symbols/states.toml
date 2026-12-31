@@ -640,24 +640,26 @@ decompiled = "full"
 
 [[func]]
 addr = 0x800F19A4
-name = "state_3F_corner_place_on_top_attacker"
-desc = "Handler of state 0x3F, setting an opponent slumped in the corner on the top turnbuckle: passes the context block to its body 0x8011C200."
+name = "state_3F_corner_turn_round_attacker"
+desc = "Handler of state 0x3F, turning an opponent slumped in the corner round there: passes the context block to its body 0x8011C200."
+notes = "Renamed from state_3F_corner_place_on_top_attacker (2026-12-31): with the states CornerPlaceOnTopAttacker / Defender; nobody is set on the top turnbuckle; the slumped wrestler is turned round in the corner and is back in the slump."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010E6D0, method = "decompiled against it (games/wm2000/src/wm_down.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]
-proto = "void state_3F_corner_place_on_top_attacker()"
+proto = "void state_3F_corner_turn_round_attacker()"
 decomp = "games/wm2000/src/wm_down.cpp"
 decompiled = "full"
 
 [[func]]
 addr = 0x800F19C4
-name = "state_40_corner_place_on_top_defender"
-desc = "State 0x40 handler (receiver of the corner place-on-top, 0x3F): passes the context block to the shared pair-receiver body (0x8011C188)."
+name = "state_40_corner_turn_round_defender"
+desc = "State 0x40 handler (receiver of the corner turn, 0x3F): passes the context block to the shared pair-receiver body (0x8011C188)."
+notes = "Renamed from state_40_corner_place_on_top_defender (2026-12-31): nobody is set on the top turnbuckle; the slumped wrestler is turned round in the corner and is back in the slump."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8010E660, method = "table line-up, the functions paired by call graph (score 2.05)", status = "likely" }
 name_basis = ["code", "earlier_game"]
 src_match = ["state_3B_pair_receiver", "likely", "call graph (score 2.05)"]
-proto = "void state_40_corner_place_on_top_defender()"
+proto = "void state_40_corner_turn_round_defender()"
 decomp = "games/wm2000/src/wm_down.cpp"
 decompiled = "full"
 

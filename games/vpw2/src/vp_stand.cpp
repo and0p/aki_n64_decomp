@@ -194,8 +194,8 @@ void state_09_apron_dodge(WrestlerCtx *ctx) {
 //     / up), and a partner (rec_b) in this state on the same move within 10 frames makes it a double
 //     taunt from the partner.
 // - Step 1: on the apron pose_flags 0x800; pushing the stick 1537 or more off the start angle in the first
-//   7 frames (not with scratch_flags 0x01, the opponent's role_flags 0x01 or on the apron) switches to 230
-//   or a random 227-229 / 231; the inputs; slide and bounds at 4; at the end misc_flags 0x80, apply_damage,
+//   7 frames (not with scratch_flags 0x01, the opponent's role_flags 0x01 or on the apron) switches to the
+//   opponent's own taunt, its 230 in finisher mode, else its 227-229 / 231 at random; the inputs; slide and bounds at 4; at the end misc_flags 0x80, apply_damage,
 //   taunt_stir_check, anim_end_apply, spirit_update 6 (without scratch_flags 0x02), then standing (with
 //   6843 from wrestler_snap_to_rope_line).
 // - Steps 2 / 3: move 231 (speed 1), ending through move_event.
@@ -1115,7 +1115,7 @@ s32 input_l(WrestlerCtx *ctx) {
     if ((o_frame_flags & frame_flags::CornerSlumped) && !(o_frame_flags & frame_flags::CornerSlumpRising) &&
         (w->place_action_flags & o->place_action_flags & place_action_flags::InRing) && (f64)ctx->opp_distance < 120.0) {
         weapon_release(w);
-        wrestler_pair_set_state_move(w, state::CornerPlaceOnTopAttacker, o, state::CornerPlaceOnTopDefender);  // 0x3F / 0x40 (No Mercy's CornerPlaceOnTop pair here)
+        wrestler_pair_set_state_move(w, state::CornerTurnRoundAttacker, o, state::CornerTurnRoundDefender);  // 0x3F / 0x40 (No Mercy's CornerTurnRound pair here)
         return 1;
     }
     if ((o->frame_flags & frame_flags::HeldUpsideDown) && (w->place_action_flags & o->place_action_flags & place_action_flags::InRing) && (f64)ctx->opp_distance < 120.0) {
@@ -1588,7 +1588,7 @@ void state_78_climb_onto(WrestlerCtx *ctx) {
         if ((ctx->buttons & btn::CUp) && illegal_check(w)) {
             w->place_action_flags &= (u16)~place_action_flags::OnApron;
             w->place_action_flags |= place_action_flags::InRing;
-            anim_offset = (mem_u16(w->attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleWrestling) ? -1 : 2;  // the upper half: attrs word bit 0x10000
+            anim_offset = (mem_u16(w->attrs + offsetof(WrestlerAttrs, traits)) & (trait::EntryOverTop >> 16)) ? -1 : 2;  // the upper half of the word
         }
         wrestler_set_anim(w, w->anim_id + anim_offset, 0);
         w->state_step++;

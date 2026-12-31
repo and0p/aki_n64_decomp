@@ -133,6 +133,40 @@ def _(bot, p1, p2, p3):
     rope_push(bot, p1, p2, p3, "UP")
 
 
+@case("triple-carry-lift-end-hit", "Carrier Struck As The Lift Ends, Carried Man Hangs In The Air", TRIPLE_REACH,
+      "BUG triple-threat lockup rear carry strike third-man", f"{f(0, 'state')} == 0x22 && {f(1, 'state')} == 0x82 && {f(1, 'step')} == 2")
+def _(bot, p1, p2, p3):
+    """The game's own bug. On the one tick between the lift's end and the carrier being marked as holding (the 75th
+    after 0x81 starts) an ordinary strike lands on the carrier, and nothing tells the carried man. P1's strike at
+    him does nothing, and he walks away; once P2's time is out his escape move plays on P1 across the ring."""
+    poke.field(bot, 1, "health", 31)        # so that the lift works
+
+    def carry():
+        yield from lockup(p1)
+        yield from p1._go_behind_gen()
+        yield from tap("C Up")
+        yield from until(p1, lambda: p1.me.state == 0x2D or p1.me.step == 2 and p1.me.action_flags & 0x40, 120, "no lift")
+        if p1.me.state != 0x2D:
+            raise RuntimeError("the strike missed the tick")
+        yield from until(p1, lambda: p1.me.state == 1, 120, "P1 stays down")
+        yield from tap("C Right")           # from P3, who hit him, back to P2
+        yield from until(p1, lambda: p1.me.opponent == 1, 10, "P1 does not turn to P2")
+        yield from tap("B")
+        yield from until(p1, lambda: p1.me.state == 1, 60, "the strike goes on")
+        yield from p1.walk_gen(-60, 40, tol=12)
+
+    def strike():
+        yield from p3.walk_gen(125, -40, tol=8)
+        yield from until(p3, lambda: p1.me.state == 0x81, 120, "no carry")
+        yield Intent(ticks=62)              # 62 or 63: it lands 12 to 13 ticks later
+        yield from tap("B")
+    together(bot, (p1, carry), (p3, strike))
+    if bot.w[1].state != 0x82 or bot.w[1].health != 31:
+        raise RuntimeError(f"P2 is not left hanging: {bot.w[1].state:#x}, health {bot.w[1].health}")
+    before = bot.w[0].health
+    wait(bot, lambda: bot.w[0].state == 0x60 and bot.w[1].state == 0x5F, 200, "no escape move")
+    wait(bot, lambda: bot.w[0].health < before, 120, "the escape move does no damage")
+
 # ---- handicap ---------------------------------------------------------------------------------------
 
 @case("handicap-reach", "In Reach (Handicap)", HANDICAP, "hub cfg-handicap-v1", f"{st(1, 1)} && {f(2, 'state')} == 1",

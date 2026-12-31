@@ -1557,23 +1557,23 @@ bool dive_target_down(const Wrestler *o) {
 
 }  // namespace
 
-// N64 0x8013A738: the dive w may make from the turnbuckle at `o` (0 for none), by w's trait attrs
-// +0x38:
-// - At a wrestler starting 0x82 (step below 3): 279 / 280 (traits 0x100000, 0x200000 when it is on
+// N64 0x8013A738: the dive w may make from the turnbuckle at `o` (0 for none), by w's has_move_a
+// (bits for the move slots its set fills):
+// - At a wrestler starting 0x82 (step below 3): 279 / 280 (0x100000, 0x200000 when it is on
 //   the floor or at raised place 0x40).
-// - On the apron or the cage wall: 263 (traits 0x80).
-// - In the ring: at a downed opponent 262 if allowed, else 261 (traits 0x40); at a standing one 257
-//   if allowed, else 256 (traits 0x20).
-// - On the floor or at raised place 0x40 (not the other three): 264 at a downed one (traits 0x100), else
+// - On the apron or the cage wall: 263 (0x80).
+// - In the ring: at a downed opponent 262 if allowed, else 261 (0x40); at a standing one 257
+//   if allowed, else 256 (0x20).
+// - On the floor or at raised place 0x40 (not the other three): 264 at a downed one (0x100), else
 //   263 (0x80).
 s32 climb_check(const Wrestler *w, const Wrestler *o) {
-    u32 traits = mem_u32(w->attrs + offsetof(WrestlerAttrs, has_move_a));
+    u32 has_moves = mem_u32(w->attrs + offsetof(WrestlerAttrs, has_move_a));
     if (o->state == state::CarryDefender && o->state_step < 3) {
-        u32 trait_bit = (o->location & (location::OnFloor | location::Place40)) ? 0x200000 : 0x100000;
-        if (traits & trait_bit)
-            return trait_bit == 0x200000 ? 280 : 279;
+        u32 move_bit = (o->location & (location::OnFloor | location::Place40)) ? 0x200000 : 0x100000;
+        if (has_moves & move_bit)
+            return move_bit == 0x200000 ? 280 : 279;
     }
-    if ((o->location & (location::OnApron | location::CageWall)) && (traits & 0x80))
+    if ((o->location & (location::OnApron | location::CageWall)) && (has_moves & 0x80))
         return 263;
     if (o->location & location::InRing) {
         if (dive_target_down(o)) {

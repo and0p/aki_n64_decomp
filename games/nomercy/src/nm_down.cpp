@@ -1172,8 +1172,8 @@ void state_43_pin_start(WrestlerCtx *ctx) {
 // - Step 1, the animation: a ground attack knocks the seated wrestler flat (12204; 12229 from all
 //   fours, pose_flags 0x01) or, staying, only rocks it (12218 head snaps back; 12243 on all fours);
 //   +1 when facing away from the opponent (|angle_diff| >= 1025): 12205 slower fall back, 12230
-//   more violent, 12219 light reaction from behind, 12244 hit hard on all fours. Else by finisher
-//   damage (below 11, 11-30, above) 12901-12903 (12904-12906 with pose_flags 0x01).
+//   more violent, 12219 light reaction from behind, 12244 hit hard on all fours. Else by the
+//   blow's damage (last_damage: below 11, 11-30, above) 12901-12903 (12904-12906 with pose_flags 0x01).
 // - Step 2: kept in bounds; when it ends, down again (0x31 at step 1): unless the aftermath took
 //   over, the escape time anew with misc_flags 0x4000, else 15 less. One that stayed sitting too: the
 //   scratch_flags 0x01 test here never holds, as wrestler_set_state_now has just cleared it.
@@ -1569,7 +1569,7 @@ void state_38_pickup_attacker(WrestlerCtx *ctx) {
 //   0x01 itself, with health below 129, chance_roll kind 11 is the reversal (state_flags 0x02 on the
 //   attacker). One sitting (the attacker's 0x08) goes to step 3.
 // - Step 2: at its end the attacker's next + 1 (step 6 on its let-go, 0x04).
-// - Step 3: at its end the same; on the attacker's 0x10 the move 0x54 or, 750 in 1000 not, 0x55.
+// - Step 3: at its end the same; on the attacker's 0x10 the move 0x54 (750 in 1000) or 0x55.
 // - Step 4, at its end: on 0x10 held in the attacker's squatting rear grapple (11910, being grappled in
 //   a squat; takes the attacker's facing); reversed 0x30 (SettleAfterAnimation); else settles by its
 //   end pose (wrestler_settle_pose).
@@ -1661,8 +1661,8 @@ void blood_stamp_apply(s32 slot) {
 // - Start: action_flags 0x01 and bonus_flags 0x02 (one cut a match, outside first blood), the blood marks.
 // - The reaction: 12622 (hit hard from behind, falls forward and spins onto its back) at a slump
 //   (tko_flags 0x04) or with pose_flags 0x02, else 12621 (touches its forehead, sees the blood, falls
-//   backwards); from a move's end pose (0x08) its pose animation (0x8014DA98), then the getting-up
-//   12623 / 12624.
+//   backwards); from a move's end pose (0x08) its pose animation (0x8014DA98), then 12623 / 12624 (pose_flags
+//   0x01), a reaction on the mat: the body stays down throughout, and they end lying again (poses 38 / 39).
 // - Last step: with tko_flags 0x80 (first blood) the bell 2 frames before the end and on the last
 //   frame end_flags 0xC0: the fall.
 // - At the end under a guest referee (match type 0x80000 with rule 0x1000): misc_flags 0x800, which is
@@ -1719,8 +1719,8 @@ void state_2F_bleeding(WrestlerCtx *ctx) {
 //   allows (236 / 238 / 240 / 242 to 155-158).
 // - With ground_side 0x10 (started with A+B held in finisher mode, input_stir): the attacker does the
 //   opponent's own move for that place, or the opponent's finisher when the opponent's bit allows.
-// - Returns 1 with the victim's answer (the move + 1) when it reversed or escapes (ground_side 0x08,
-//   state_flags 0x10): 0x47 goes to 0x46's counter.
+// - Returns 1 with the victim's answer (the move + 1) when it reversed (ground_side 0x08): 0x47 goes to 0x46's
+//   counter. The victim's state_flags 0x10 is tested too, but only the drag (0x47 step 4) sets it, never before this.
 static s32 ground_grapple_start(Wrestler *w, Wrestler *o) {
     u8 side_bits = w->ground_side;
     s32 table_index = ((side_bits & ground_side::AtHead) << 2) + ((o->action_flags & action_flags::Sitting) ? 2 : 0) + ((side_bits & ground_side::FaceDown) ? 1 : 0);
@@ -1787,7 +1787,7 @@ static s32 recover_tick_ground(Wrestler *w, u16 pressed, s32 stay) {
 //   is behind its facing face up and ahead of it face down; ground_grapple_start's table and the RAM
 //   check in pins_and_holds.md (236 the head move, 240 the leg move) fix which bit is which.
 // - Step 2: walks there and crouches (12168) unless pose_flags 0x08.
-// - Step 3 (ground_side 0x20: a drag): C-left held in the ring or on the floor takes the hold (step 6,
+// - Step 3 (ground_side 0x20: a drag): C-left held in the ring or on the floor drags it (step 6,
 //   the distance and angle to keep in match_a +0x3E0, 24 bytes a slot); else 0x36 / 0x37 at step 3 / 1
 //   (flipping it over). Otherwise step -1, the move.
 // - Step 4: ground_grapple_start: the answer (state_flags 0x02) or the move (0x01).
@@ -2304,9 +2304,10 @@ void state_3A_pull_down(WrestlerCtx *ctx) {
     small_pair_attacker(ctx, (ctx->rec_a->pose_flags & pose_flags::FaceDown) ? 12068 : 12066);
 }
 
-// N64 0x8010E6D0: L at an opponent slumped in the corner, setting it on the top turnbuckle: arranging it chest
-// high (12070), or with its pose_flags 0x01 placing it chest high (12072).
-void state_3C_place_up(WrestlerCtx *ctx) {
+// N64 0x8010E6D0: L at an opponent slumped in the corner, turning it round there (12070, or 12072 with its pose_flags
+// 0x01). Its own animation ends in pose 8 (12071) or 7 (12073), so wrestler_settle_pose puts it back in the slump (0x18
+// step 3) with pose_flags 0x01 set or cleared. Nobody goes up the turnbuckle.
+void state_3C_corner_turn_round(WrestlerCtx *ctx) {
     small_pair_attacker(ctx, (ctx->rec_a->pose_flags & pose_flags::FaceDown) ? 12072 : 12070);
 }
 

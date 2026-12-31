@@ -126,10 +126,10 @@ enum Id : s32 {
     CornerPullDownAttacker = 0x3A,
     /// 0x3B, state_3B_pair_receiver.
     CornerPullDownDefender = 0x3B,
-    /// 0x3C, state_3C_place_up. L at an opponent slumped in the corner: sets it on the top turnbuckle.
-    CornerPlaceOnTopAttacker = 0x3C,
+    /// 0x3C, state_3C_corner_turn_round. L at an opponent slumped in the corner: turns it round there, back into the slump facing the other way.
+    CornerTurnRoundAttacker = 0x3C,
     /// 0x3D, state_3B_pair_receiver.
-    CornerPlaceOnTopDefender = 0x3D,
+    CornerTurnRoundDefender = 0x3D,
     /// 0x3E, state_3E_corner_hang_flip. L in a front lock-up.
     LockupCornerHangFlipAttacker = 0x3E,
     /// 0x3F, state_3F_corner_reversal.

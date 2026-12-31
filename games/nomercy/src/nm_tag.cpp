@@ -278,7 +278,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
         return;
     }
     case state::CornerPullDownAttacker:
-    case state::CornerPlaceOnTopAttacker: {
+    case state::CornerTurnRoundAttacker: {
         // 12 frames to 40 from the other, on the side it faces (pose_flags 0x01 behind it).
         Vec3 base = {other->pos.x, 0.0f, other->pos.z};
         Vec3 off = {0.0f, 0.0f, 40.0f};

@@ -2051,7 +2051,7 @@ desc = "Wrestler.frame_flags (+0x53): per-frame pose markers set by the corner-s
 name = "CornerSlumped"
 value = 0x1
 desc = "slumped in the corner (state 0x18, or knocked down into it)"
-basis = "state_18_slumped_in_corner slump steps |= 0x1 / 0x5 / 0x3 (wm_run.cpp), knocked-down anim (state_30_knocked_down_body in wm_strike.cpp); strike / pull-out / place-on-top test 0x01 without 0x02 (input_l in wm_stand.cpp, input_r in wm_stand.cpp, strike_land in wm_strike.cpp). No Mercy / VPW2 CornerSlumped"
+basis = "state_18_slumped_in_corner slump steps |= 0x1 / 0x5 / 0x3 (wm_run.cpp), knocked-down anim (state_30_knocked_down_body in wm_strike.cpp); strike / pull-out / corner turn test 0x01 without 0x02 (input_l in wm_stand.cpp, input_r in wm_stand.cpp, strike_land in wm_strike.cpp). No Mercy / VPW2 CornerSlumped"
 
 [[enum.value]]
 name = "CornerSlumpRising"

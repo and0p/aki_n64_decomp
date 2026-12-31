@@ -132,10 +132,10 @@ enum Id : s32 {
     CornerPullDownAttacker = 0x3D,
     /// 0x3E, state_3E_pair_receiver. Pulled out of the corner (0x3D's partner); shares the pair-receiver handler.
     CornerPullDownDefender = 0x3E,
-    /// 0x3F, state_3F_place_up. L at an opponent slumped in the corner: sets it on the top turnbuckle.
-    CornerPlaceOnTopAttacker = 0x3F,
-    /// 0x40, state_3E_pair_receiver. Set on the top turnbuckle (0x3F's partner); shares the pair-receiver handler.
-    CornerPlaceOnTopDefender = 0x40,
+    /// 0x3F, state_3F_corner_turn_round. L at an opponent slumped in the corner: turns it round there, back into the slump facing the other way.
+    CornerTurnRoundAttacker = 0x3F,
+    /// 0x40, state_3E_pair_receiver. Turned round in the corner (0x3F's partner); shares the pair-receiver handler.
+    CornerTurnRoundDefender = 0x40,
     /// 0x41, state_41_corner_hang_flip. L in a front lock-up in the corner: flips the opponent to hang upside down.
     LockupCornerHangFlipAttacker = 0x41,
     /// 0x42, state_42_corner_reversal. The opponent's side of the corner hang flip, or its reversal.

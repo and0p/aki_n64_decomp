@@ -2162,10 +2162,11 @@ void state_3D_pull_down(WrestlerCtx *ctx) {
     small_pair_attacker(ctx, (ctx->rec_a->pose_flags & pose_flags::FaceDown) ? 7269 : 7267);
 }
 
-// N64 0x80121208: state 0x3F, L at an opponent slumped in the corner, setting it on the top
-// turnbuckle: 7271, or 7273 with the opponent's pose_flags 0x01.
-// No Mercy: state_3C_place_up (0x8010E6D0). No difference found.
-void state_3F_place_up(WrestlerCtx *ctx) {
+// N64 0x80121208: state 0x3F, L at an opponent slumped in the corner, turning it round there:
+// 7271, or 7273 with the opponent's pose_flags 0x01. The opponent's 7272 ends in pose 8 and 7274 in 7, the slump again with
+// pose_flags 0x01 set or cleared.
+// No Mercy: state_3C_corner_turn_round (0x8010E6D0). No difference found.
+void state_3F_corner_turn_round(WrestlerCtx *ctx) {
     small_pair_attacker(ctx, (ctx->rec_a->pose_flags & pose_flags::FaceDown) ? 7273 : 7271);
 }
 

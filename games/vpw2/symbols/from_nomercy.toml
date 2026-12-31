@@ -7068,7 +7068,7 @@ decompiled = "full"
 [[func]]
 addr = 0x8014F3AC
 name = "input_l"
-desc = "L from standing: ducking a runner (0x1D), spinning a dazed opponent (0x99 / 0x9A), the cover (0x5E / 0x5F with trait 0x4000, else 0x45 / 0x46), the corner place-on-top or yank-down pairs, else the evade 0x74, or on the apron the dodge 0x09."
+desc = "L from standing: ducking a runner (0x1D), spinning a dazed opponent (0x99 / 0x9A), the cover (0x5E / 0x5F with trait 0x4000, else 0x45 / 0x46), the corner turn or yank-down pairs, else the evade 0x74, or on the apron the dodge 0x09."
 status = "likely"
 pair = { game = "nomercy", addr = 0x8013EB58, method = "decompiled against it (games/vpw2/src/vp_stand.cpp)", status = "likely" }
 name_basis = ["code", "earlier_game"]

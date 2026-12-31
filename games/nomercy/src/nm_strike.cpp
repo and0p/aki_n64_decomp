@@ -533,7 +533,7 @@ void strike_dq_check(Wrestler *w, const Wrestler *d) {
 //   (0x04 A, 0x10 L, 0x08 R), a held one counts it up, and the state adds a bit (0x100 in 51,
 //   0x20 / 0x40 in 50 by step, 0x80 in 53).
 // - Ops 2 / 3 / 4 (R / L / A) return 1 when that is the recorded button, checked this frame and
-//   held less than 3 frames, the wrestler has no role_flags 0x01, and a roll of kind 12-15 by the
+//   held less than 3 frames (1 on the frame of the press, so a window of 2), the wrestler has no role_flags 0x01, and a roll of kind 12-15 by the
 //   state bit succeeds.
 s32 timed_press_check(Wrestler *w, u16 held, u16 pressed, s32 op) {
     u32 counter = A_PRESS_COUNT + 2u * (u32)w->slot;
@@ -853,7 +853,7 @@ s32 move_aftermath_check(const Wrestler *w, Wrestler *att, Wrestler *d, s32 how)
 // - The loaded wrestlers other than itself (kind 0 skips the partner, 24 the object's last_hit).
 // - Then (except kinds 25 / 26) standing ladders as 100 + index: within 150 in height, or at any
 //   height for kind 24.
-// - The current opponent is moved to the front.
+// - The current opponent is swapped with the first.
 void hit_candidates(const Wrestler *w, s32 obj, s32 kind, s32 *out) {
     for (s32 i = 0; i < 11; i++)
         out[i] = -1;
@@ -1417,7 +1417,7 @@ void strike_land(Wrestler *w, s32 target, u32 flags) {
 }
 
 // N64 0x80122B18: keeps a striker inside its place with scale 2 (joints 24782; in state 26 past
-// the player's hold frame joints 14).
+// the hit window's last frame, hit_end, joints 14).
 void strike_keep_in_bounds(Wrestler *w) {
     if (w->state == state::CornerReboundStrike) {
         if (!(w->anim_player.hit_end < w->anim_frame))
@@ -1428,8 +1428,8 @@ void strike_keep_in_bounds(Wrestler *w) {
     keep_in_bounds_self(w, 2.0f, 0, 24782);
 }
 
-// N64 0x8012C0D8: the strong strike's push against the other bodies: scale 2 up to the player's
-// hold frame; past it scale 4, with pose_flags 0x6000 while the end pose is 20-47 or 2.
+// N64 0x8012C0D8: the strong strike's push against the other bodies: scale 2 up to the last frame of
+// the hit window (hit_end); past it scale 4, with pose_flags 0x6000 while the end pose is 20-47 or 2.
 void strike_slide(Wrestler *w) {
     f32 scale;
     s32 exclude = -1;
@@ -2275,7 +2275,7 @@ void state_1F_apron_strike(WrestlerCtx *ctx) {
     }
 }
 
-// N64 0x80122D24: state 0x07, the running strike (shoulder block and kin).
+// N64 0x80122D24: state 0x07, the running strike (every one: a shoulder block, 15256, for most wrestlers' 192).
 // - Step 0 the move: both in the ring at an opponent running from a whip into a corner (action_flags
 //   0x20 with run_flags 0x28) or slumped in one (state 24), 200; at one with frame_flags 0x08, 204;
 //   else 196 (192 with run_flags 0x04); +2 with A in the input entry's +0x0A (not for 204); then
@@ -2354,14 +2354,14 @@ void state_07_running_shoulder_block(WrestlerCtx *ctx) {
 //   entries on at an opponent sitting up or on all fours (action_flags 0x10 Sitting, which also sets
 //   scratch_flags 0x01), one entry on when it is face down (pose_flags 0x01). So 209 / 210 at one
 //   lying flat face up / face down, 213 at one sitting, 214 at one on all fours. The opponent's
-//   escape grows by the player's hold frame.
+//   escape grows by the last frame of the attack's hit window (hit_end).
 // - Step 1 the hit test (kind 4 in 0x28, else 2, also for 0x62 with a weapon): the hit wrestler
 //   takes the move (hit_move_copy; only in 0x28 the weapon's sound, the DQ check and stats kind 2),
 //   pairs with the attacker and goes to 0x63;
 //   the opponent's escape shrinks by 30 less the frames left (at least 0) and
 //   the attacker's own hits_taken clears.
-// - Steps 1-2 the slide: with nobody in reach 8.0 past the hold frame; at a lying wrestler 8.0 from
-//   the hold frame on, or 4.0 before it when scratch_flags 0x01; anything else 4.0 with pose_flags
+// - Steps 1-2 the slide: with nobody in reach 8.0 past hit_end; at a lying wrestler 8.0 from
+//   hit_end on, or 4.0 before it when scratch_flags 0x01; anything else 4.0 with pose_flags
 //   0x6000. Then pose_flags 0x6000, bounds and events.
 void state_28_weapon_ground_attack(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;

@@ -909,7 +909,7 @@ void pair_scripted_place(Wrestler *w, Wrestler *other, u16 dpad) {
             face = mem_s32(A_CORNER_OUT_ANGLES + 4u * (u32)(s32)w->dir);
         break;
     case state::CornerPullDownAttacker:   // 0x3D, the pull down
-    case state::CornerPlaceOnTopAttacker:  // 0x3F, the place up
+    case state::CornerTurnRoundAttacker:  // 0x3F, the corner turn
         // 12 frames to 40 from the other, on the side it faces (pose_flags 0x01: behind it).
         off.x = 0.0f;
         off.z = 40.0f;

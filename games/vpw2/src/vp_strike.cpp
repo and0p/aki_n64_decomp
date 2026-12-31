@@ -2676,12 +2676,12 @@ s32 move_aftermath_check(const Wrestler *w, Wrestler *att, Wrestler *d, s32 how)
 // - Step 0: in 0x28 7820 and generic move 22, or 7824 and move 25 with weapon_flags 0x02; else the move
 //   from 0x80153B90 (0x80153B98 for 0x6B; s16 x4: +4 when the opponent's place_action_flags 0x400, which also sets
 //   the attacker's +0x58 bit 0x01; +2 with its pose_flags 0x01) in the wrestler's style. The opponent's
-//   escape grows by the hold frame.
+//   escape grows by the last frame of the hit window (anim_player[9]).
 // - Step 1 the hit test (kind 4 in 0x28, else 2): statistics (kind 2 in 0x28), the hit wrestler pairs
 //   with the attacker and goes to 0x6C (hit while down); the opponent's escape shrinks by 30 less the
 //   frames left (at least 0) and the attacker's own hits_taken clears.
-// - Steps 1-2 the slide: with nobody in reach 8.0 past the hold frame; at a wrestler with place_action_flags
-//   0x200, 8.0 from the hold frame on, or 4.0 before it with +0x58 bit 0x01; anything else 4.0 with
+// - Steps 1-2 the slide: with nobody in reach 8.0 past that frame; at a wrestler with place_action_flags
+//   0x200, 8.0 from it on, or 4.0 before it with +0x58 bit 0x01; anything else 4.0 with
 //   pose_flags 0x6000. Then pose_flags 0x6000, bounds and events.
 // No Mercy: state_28_weapon_ground_attack (0x80123BD4).
 // - Step 0: no running-with-weapon case (No Mercy 0x62 with a weapon); the 0x28 animation is the one
@@ -2721,7 +2721,7 @@ void state_28_weapon_ground_attack(WrestlerCtx *ctx) {
             wrestler_start_move(ctx->self, ctx->slot, mem_s16(move_entry));
             wrestler_set_anim(ctx->self, move_anim_id(ctx->self, 0), 3);
         }
-        ctx->rec_a->escape = (s16)(ctx->rec_a->escape + ctx->self->anim_player[9]);  // + the hold frame
+        ctx->rec_a->escape = (s16)(ctx->rec_a->escape + ctx->self->anim_player[9]);  // + the hit window's last frame
         ctx->self->state_step++;
         return;
     }
@@ -3374,8 +3374,8 @@ s32 input_c_left_held(WrestlerCtx *ctx) {
     if (!((f64)ctx->opp_distance < 120.0))
         return 0;
     weapon_release(ctx->self);
-    wrestler_pair_set_state_move(ctx->self, state::CornerPlaceOnTopAttacker, ctx->rec_a,
-                                 state::CornerPlaceOnTopDefender);  // 0x3F / 0x40
+    wrestler_pair_set_state_move(ctx->self, state::CornerTurnRoundAttacker, ctx->rec_a,
+                                 state::CornerTurnRoundDefender);  // 0x3F / 0x40
     return 1;
 }
 }  // namespace vpw2

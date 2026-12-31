@@ -118,8 +118,9 @@ facing is within 113 of the line between them, **0x1D**;
 at a dazed opponent (0x32) within **85** in the same place, the pair **0x97 / 0x98**;
 at a downed opponent, `body_in_reach` or the cover **0x42 / 0x43** (L pins); both in the
 ring and within **120**: an opponent slumped in the corner (frame_flags 0x01, not 0x02) → **0x3C / 0x3D**,
-setting it up on the top turnbuckle, or one with frame_flags 0x08 (set while held upside down, 0x34, or knocked down, 0x2D) → **0x40 /
-0x41**, the yank down; otherwise the evade **0x6B** in the ring, or 0x09 elsewhere.
+turning it round in the corner, or one with frame_flags 0x08 (set while held upside down, 0x34, or knocked down, 0x2D) → **0x40 /
+0x41**, the yank down; otherwise the evade **0x6B** in the
+ring, on the floor or on a raised place (not a ringside ally), or 0x09 on the apron.
 
 ## Strikes from the apron (0x1F-0x21, read 2026-11-02)
 
@@ -152,8 +153,8 @@ one with frame_flags 0x08 → **0x40 / 0x41**; otherwise the block **0x4C**.
 
 ## Blocking: states 0x4C / 0x4D
 
-R from standing starts **0x4C** (`state_4C_block`). Each frame it turns toward the opponent (341 /
-512) and counts count_timer (+0xB2) up from 0 (capped at 100). It holds at least **5 frames**; after
+R from standing starts **0x4C** (`state_4C_block`). Each frame it turns toward the opponent (341)
+and counts count_timer (+0xB2) up from 0 (capped at 100). It holds at least **5 frames**; after
 that, letting go of R, or `match_play_stopped` while it is held, plays the release and stands. A strike that
 hits the block puts the blocker in **0x4D** (`state_4D_block_hit`) and back. Steps 5-7 of 0x4C and step 4 of 0x4D are
 the **ladder** version (12989 / 12990 / 12991, and it ends when the ladder falls, object flags 0x4000).
@@ -177,11 +178,14 @@ Called from `strike_land` for a defender that started blocking less than 3 frame
   - moves 73 / 219 (bits 0x4400): **0x86 / 0x87**, a grab out of the counter (grapple_flags 0x4000000, plus
     0x20000 for 219);
   - the kick (0x01): **0x69 / 0x6A, the kick catch**;
-  - anything else: **0x64 / 0x65, the R counter** (the counterer strikes back through 0x23 while the
-    attacker sits off balance in 0x33). **The counter move mirrors the strike** (read 2026-11-02 in
+  - anything else: **0x64 / 0x65, the R counter** (most wrestlers' move 180 has the follow-up 186, 188 or 190, so the
+    counterer strikes back through 0x23 while the attacker sits off balance in 0x33; a few have a throw there that ends
+    the exchange). **The counter move mirrors the strike** (read 2026-11-02 in
     `state_64_counter_strike`): bits 0x02-0x200 give the counterer's move **187, 189, 191 ... 203**, one
     above each countered move (186 → 187, 188 → 189 ... 202 → 203), from the attacker's move set; the kick
-    bit (0x01) gives 183 or 184 at random; with no bit set, move 180 (181 when `finisher_full_spirit_roll` is non-zero)
+    bit (0x01) gives 183 or 184 at random, but no strike brings it here (a kick goes to 0x69): `move_chain_check` sets it
+    for a move whose follow-up is 183 (record 861, a counter to a strong kick, and some grapple moves: 13 of the named roster have one in slots 6, 21, 41, 46
+    or 61); with no bit set, move 180 (181 when `finisher_full_spirit_roll` is non-zero)
     from its own set;
   - an attacker in 0xCC (on the cage): 0xCD / 0xCE with sound 278.
 
@@ -194,8 +198,10 @@ does not come from behind gives 0x90.
 
 The blocker holds the leg (0x69 `state_69_catch_holder`), the kicker hops (0x6A). In step 2, before
 count_timer runs out, **A starts move 183, B move 184** (state_flags 0x10 gives move 185): the
-kick-catch follow-ups. With no input the caught wrestler reverses: the two swap 0x69 / 0x6A (15454 /
-15455). The CPU waits a time from its style tables and presses A or B 50 / 50 (AI mode 69).
+kick-catch follow-ups. count_timer is 90, or 30 when the held wrestler is in finisher mode, and a press still counts at 0,
+so there are 91 or 31 frames. With no input the caught wrestler reverses: the two swap 0x69 / 0x6A (15454 / 15455, move
+182). It also does by holding the same button as the holder's press, and not the other, on the frame of that press (not
+against 185). The CPU waits a time from its style tables and presses A or B 50 / 50 (AI mode 69).
 
 ## L against grapples and runners
 
@@ -214,8 +220,9 @@ states and share the helpers:
 - `dive_aim` picks the landing point against the arena geometry (segment tests; `dive_aim_target` is
   only the test that a dive from a ladder comes down on the table); the diver turns toward it (136 units a frame) and plays the move's parts (`move_anim_id`; 12091 for some).
 - In flight `aerial_step` / `aerial_push_apart` move it; `strike_hit_test` runs with the **dive kinds 13, 14
-  and 15**; a hit goes through `dive_land_hit`. The target can answer through `dive_counter` (the dodge
-  roll 0x68, or the block 0x4C at step 3), or catch the flyer with a grapple attempt (0x88 / 0x89),
+  and 15**; a hit goes through `dive_land_hit`. The target can answer through `dive_counter`: with a
+  timed R press, which only counts while dazed, off balance or knocked back (0x32 / 0x33 / 0x35), it stops a dive from in
+  front (0x4C step 3) or rolls clear of one from behind (0x68), and a block under 3 frames old stops one from in front; or catch the flyer with a grapple attempt (0x88 / 0x89),
   and the CPU has modes 47 (block a
   dive) and 56 (step away from the corner).
 - On a hit the damage is the move's, × **1.25** from a ladder only (dive_flags 0x80; constant 0x80151CB0);

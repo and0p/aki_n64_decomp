@@ -87,8 +87,8 @@ the entry it lines up with (state names from No Mercy's `state_enum.toml`, mode 
 | 0x3C | `state_3C_pick_up_downed_opponent_defender` | 0x39 PickUpDownedOpponentDefender | functions paired (likely) |
 | 0x3D | `state_3D_corner_pull_down_attacker` | 0x3A CornerPullDownAttacker | alignment, 1.50 |
 | 0x3E | `state_3E_corner_pull_down_defender` | 0x3B CornerPullDownDefender | functions paired (likely) |
-| 0x3F | `state_3F_corner_place_on_top_attacker` | 0x3C CornerPlaceOnTopAttacker | alignment, 1.50 |
-| 0x40 | `state_40_corner_place_on_top_defender` | 0x3D CornerPlaceOnTopDefender | functions paired (likely) |
+| 0x3F | `state_3F_corner_turn_round_attacker` | 0x3C CornerTurnRoundAttacker | alignment, 1.50 |
+| 0x40 | `state_40_corner_turn_round_defender` | 0x3D CornerTurnRoundDefender | functions paired (likely) |
 | 0x41 | `state_41_lockup_corner_hang_flip_attacker` | 0x3E LockupCornerHangFlipAttacker | alignment, 1.50 |
 | 0x42 | `state_42_lockup_corner_hang_flip_defender` | 0x3F LockupCornerHangFlipDefender | functions paired (likely) |
 | 0x43 | `state_43_yank_down_attacker` | 0x40 YankDownAttacker | alignment, 1.50 |

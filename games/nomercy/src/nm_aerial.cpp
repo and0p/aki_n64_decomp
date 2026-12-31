@@ -302,7 +302,7 @@ void aerial_step(Wrestler *w, Wrestler *o, s32 aim) {
 // N64 0x8013A63C: pushes a diver out of the wrestlers and objects it overlaps (wrestler_slide, horizontally),
 // the push divided by 8 x a share of the frames left + 6, so it grows as the animation runs out.
 // - With `always`: the share is the frames left of the player's frame count.
-// - Else only past the hold frame: the frames left of the rest.
+// - Else only past the hit window's last frame (hit_end): the frames left of the rest.
 // - A lying pose sets pose_flags 0x6000.
 void aerial_push_apart(Wrestler *w, s32 always) {
     f32 scale;
@@ -672,7 +672,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
         }
         {
             wrestler_start_move(w, ctx->slot, w->move_num);
-            s32 climb_kind = ((mem_u32(w->move + 0x20) & 8) ? 0 : 2) + (mem_u8(w->attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleWrestling);
+            s32 climb_kind = ((mem_u32(w->move + 0x20) & 8) ? 0 : 2) + (mem_u8(w->attrs + offsetof(WrestlerAttrs, traits)) & (trait::PerchJump >> 24));  // the top byte of the word
             w->aux_timer = (u16)climb_kind;
             wrestler_set_anim(w, 12084 + climb_kind, 2);
             if (o->action_flags & action_flags::Down)
@@ -752,8 +752,9 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
             u32 climb_kind = (u32)(s32)(s16)w->aux_timer;
             // Out of range the original (0x8013AEAC, beql past the table at 0x80151AB0) passes s1 as it came
             // into the function, a callee-saved register the caller left, to wrestler_set_anim. Not reached:
-            // only step 0 writes aux_timer in this state (0-3 from the ring, 4 / 5 from the apron), and no
-            // routine run in steps 1-3 or 6 writes it.
+            // step 0 writes aux_timer (0-3 from the ring, 4 / 5 from the apron) and no routine run in steps 1-3 or 6
+            // does. Of the entries at step 3, state_30_settle writes 0; 0x93 and 0x95 write nothing, but both come from
+            // the perch, so the climb's own number is still there.
             if (climb_kind >= 6)
                 NM_UNDECOMPILED("state_0A: getting down with an out-of-range aux_timer");
             wrestler_set_anim(w, kDown[climb_kind], 1);
@@ -822,7 +823,8 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
 // - Step 2: the landing test into dive_hit:
 //   - dive_flags 0x02 dives kind 14 (a held opponent marked lying for it): on a wrestler lying or in a
 //     grapple pair dive_flags 0x08 and either breaks the pair up (0x20) or adds 30 to its count_timer; on
-//     one standing 0x0C and dive_land_hit;
+//     one standing 0x0C and dive_land_hit (not reached with the game's data: these dives have a one-frame window, on
+//     which kind 14 takes only those lying);
 //   - 0x7C / 0x7D kind 15 with dive_land_hit;
 //   - the others kind 13, with dive_counter first.
 // - Steps 2-3: the push-apart (aerial_push_apart, not dive_flags 0x02) and the flight

@@ -973,7 +973,7 @@ basis = "grapple_attempt_start_anim sets it when location & 2 (apron-line anim 1
 name = "Running"
 value = 0x40
 desc = "a running grapple"
-basis = "state_50 step 8 sets it (0x840); running-reach hit test in grapple_attempt_target, step 5 after the hold frame, running grapple 160/161 in grapple_start_pair, no flyer catch / double team; AI odds; types.h"
+basis = "state_50 step 8 sets it (0x840); running-reach hit test in grapple_attempt_target, step 5 after the hit window's last frame, running grapple 160/161 in grapple_start_pair, no flyer catch / double team; AI odds; types.h"
 
 [[enum.value]]
 name = "Rear"
@@ -2232,7 +2232,7 @@ basis = "dive_aim sets it for those moves; state_79_dive uses hit kind 14 and th
 [[enum.value]]
 name = "HitStanding"
 value = 0x4
-desc = "a DownedTargetDive landed on a wrestler not lying or paired"
+desc = "a DownedTargetDive landed on a wrestler not lying or paired; not reached with the game's data (one-frame windows, on which only those lying are taken)"
 basis = "state_79_dive: dive_flags = ea | 0xC then dive_land_hit; step 4 (style 4) on it"
 
 [[enum.value]]

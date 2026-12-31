@@ -13589,7 +13589,7 @@ void ai_mode_87_held_random_buttons() {
     g_ai_cur_block->held = buttons;
 }
 
-// N64 0x80118020: AI mode 88: presses L, then waits out state 0x3F (place_up); then returns to the mode
+// N64 0x80118020: AI mode 88: presses L, then waits out state 0x3F (the corner turn); then returns to the mode
 // kept in +0x68 (step 1 when that is mode 2). Not reaching state 0x3F goes to mode 0 with +0x68 cleared.
 // - Step 0: L, step 1.
 // - Step 1: state 0x3F step 2; else +0x68 = 0 and mode 0.
@@ -13604,7 +13604,7 @@ void ai_mode_88_corner_set_up() {
         return;
     }
     if (step == 1) {
-        if (g_ai_self->state == state::CornerPlaceOnTopAttacker) {  // 0x3F place_up
+        if (g_ai_self->state == state::CornerTurnRoundAttacker) {  // 0x3F, the corner turn
             b->step = (u16)(step + 1);
             return;
         }
@@ -13618,7 +13618,7 @@ void ai_mode_88_corner_set_up() {
         return;
     }
     if (step == 2) {
-        if (g_ai_self->state == state::CornerPlaceOnTopAttacker)  // wait
+        if (g_ai_self->state == state::CornerTurnRoundAttacker)  // wait
             return;
         u16 next_mode = *(u16 *)&b->return_mode;  // +0x68: the return mode
         b->step = 0;

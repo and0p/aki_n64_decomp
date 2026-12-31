@@ -381,7 +381,7 @@ void get_up_finish(WrestlerCtx *ctx);
 s32 get_up_anim(const Wrestler *w);
 void state_74_grapple_evade(WrestlerCtx *ctx);
 void state_3D_pull_down(WrestlerCtx *ctx);
-void state_3F_place_up(WrestlerCtx *ctx);
+void state_3F_corner_turn_round(WrestlerCtx *ctx);
 void state_41_corner_hang_flip(WrestlerCtx *ctx);
 void state_43_yank_down(WrestlerCtx *ctx);
 void wrestler_push_bounds_along_side(WrestlerCtx *ctx, f32 scale);

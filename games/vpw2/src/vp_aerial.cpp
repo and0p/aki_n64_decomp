@@ -414,7 +414,7 @@ void state_0A_turnbuckle_perch(WrestlerCtx *ctx) {
         {
             w->scratch_flags |= 1;
             wrestler_start_move(w, ctx->slot, w->move_num);
-            s32 climb_kind = ((mem_u32(w->move + 0x1C) & 8) == 0) * 2 + (mem_u8(w->attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleWrestling);
+            s32 climb_kind = ((mem_u32(w->move + 0x1C) & 8) == 0) * 2 + (mem_u8(w->attrs + offsetof(WrestlerAttrs, traits)) & (trait::PerchJump >> 24));  // the top byte of the word
             w->aux_timer = (u16)climb_kind;
             wrestler_set_anim(w, climb_kind | 0x1CD0, 2);  // 7376 + climb_kind: the climb from the ring
             Wrestler *o = ctx->rec_a;

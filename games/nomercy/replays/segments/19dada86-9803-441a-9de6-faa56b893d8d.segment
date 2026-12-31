@@ -1,0 +1,33 @@
+dj-segment 1
+id: 19dada86-9803-441a-9de6-faa56b893d8d
+parent: b30b1a92-378b-4344-aed5-fc8955a30878
+frames: 694
+title: Carrier Struck As The Lift Ends, Carried Man Hangs In The Air
+tags: gameplay poked BUG triple-threat lockup rear carry strike third-man
+nm-case: triple-carry-lift-end-hit
+nm-proof: s32(RAM:0x1599a4) == 0x22 && s32(RAM:0x159cfc) == 0x82 && s32(RAM:0x159d00) == 2
+nm-goal: s32(RAM:0x1599a4) == 0x1 && u16(RAM:0x159a12) == 1 && s32(RAM:0x159cfc) == 0x1 && u16(RAM:0x159d6a) == 1 && s32(RAM:0x15a054) == 0x1 && u16(RAM:0x15a0c2) == 1
+---
+0 [EVENT] Carrier Struck As The Lift Ends, Carried Man Hangs In The Air
+8 [WRITE] RAM 0x159d91 00
+8 [WRITE] RAM 0x159d90 1f
+8 P1 JOYPAD RIGHT 1
+8 P3 JOYPAD DOWN 1
+24 P1 JOYPAD RIGHT 0
+24 P1 JOYPAD B 1
+28 P1 JOYPAD B 0
+64 P3 JOYPAD DOWN 0
+72 P1 JOYPAD L 1
+76 P1 JOYPAD L 0
+122 P1 ANALOG RIGHT Y -32767
+126 P1 ANALOG RIGHT Y 0
+252 P3 JOYPAD Y 1
+256 P3 JOYPAD Y 0
+314 P1 ANALOG RIGHT X 32767
+318 P1 ANALOG RIGHT X 0
+318 P1 JOYPAD Y 1
+322 P1 JOYPAD Y 0
+372 P1 JOYPAD LEFT 1
+432 P1 JOYPAD UP 1
+440 P1 JOYPAD UP 0
+440 P1 JOYPAD LEFT 0

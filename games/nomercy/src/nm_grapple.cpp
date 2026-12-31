@@ -929,6 +929,7 @@ void grapple_start_pair(Wrestler *att, Wrestler *def) {
 //   hold (stay_flags 0x05); it drops its weapon.
 // - A defender on the turnbuckle, climbing to it (0x95 step 3) or diving (121-125, not Busy) is caught (pair 136 / 137)
 //   when the attacker is in the ring and not running.
+//   act_flags 0x01 (climbing) is tested too, but the climb is Busy throughout and hit kind 0 passes over Busy.
 // - A grab (0x08): the move pair 91 / 92, or the three-way 131 / 132 / 133 with a second attacker
 //   (0x1000).
 // - Not from a grab: the L evade 107 within 4 frames deflects (108 / 109, or 91 / 92 with move 90
@@ -1211,7 +1212,7 @@ void grapple_attempt_start_anim(WrestlerCtx *ctx) {
 // - Step 3: drops the weapon, starts the reach (grapple_attempt_start_anim).
 // - Step 4: turns toward the opponent (34 a frame) through the hit window, grapple_attempt_target
 //   and grapple_attempt_resolve; off the apron the slide (2) and bounds (not during 11901, the
-//   reach over the barrier / wall); a running attempt moves to step 5 after the hold frame;
+//   reach over the barrier / wall); a running attempt moves to step 5 after the hit window;
 //   move_event.
 // - Step 7 (the grapple out of the get-up crouch, 11894; grapple_flags 0x810, + 0x05 in finisher mode)
 //   and step 8 (the running grab 0x68 / 0x69 by the side, 11904 or the move's style) start their
@@ -2505,9 +2506,8 @@ void state_60_carry_move_defender(WrestlerCtx *ctx) {
 //   its state_flags 0x04 takes the next step at once, else the escape time runs out (recover_tick, faster
 //   with mashing) and it breaks out (the holder's state_flags 0x02), or with the control stick pushed the
 //   time is put back to 0 and it stays held; kept in bounds off the apron.
-// - Step 4: the end: 12640 from the apron (a big dodge to the right); 12646 breaking out of the hold
-//   when the holder lets go (its state_flags 0x01, still 0x7F), else 12648 dodging out by rolling to
-//   the right; then the events with action_flags 0x01.
+// - Step 4: the end: 12640 from the apron (a big dodge to the right); 12646 let go by the holder
+//   (its state_flags 0x01, still 0x7F), else 12648 breaking out, a dodging roll to the right; then the events with action_flags 0x01.
 void state_80_rear_held(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;
     Wrestler *o = ctx->rec_a;
@@ -3249,10 +3249,12 @@ static void carry_walk(Wrestler *w, Wrestler *carried, u16 buttons) {
 // N64 0x80125190: carrying the opponent on the shoulders.
 // - Step 0: lifting them from behind (12651), or on a failed roll too heavy and falling back (12665, step 6).
 // - Carrying (12653), with R to drop them off (12655).
-// - state_flags 0x10: a third wrestler hits the carried one off (dive_land_hit, state_29_break_up): off the back
+// - state_flags 0x10: a third wrestler's dive hits the carried one off (dive_land_hit; the break-up 0x29 never finds
+//   the carried one, whose loop 12654 is Busy on every frame and hit kind 20 passes over Busy): off the back
 //   and turning to face them (12661), or forward (12663) with pose_flags 0x02 (a dive from behind sets it).
 // - 0x04: a third wrestler hits the carrier, and the carried one lands behind (they play 12658; 12657 here,
-//   the hitter's apply_damage to w at anim_frames_left 1).
+//   the hitter's apply_damage to w at anim_frames_left 1). A dive copies its move into w's hit_move first; the
+//   break-up does not, so there the damage is that of the last move that hit w.
 // - 0x02: the reversal.
 void state_81_carry(WrestlerCtx *ctx) {
     Wrestler *w = ctx->self;

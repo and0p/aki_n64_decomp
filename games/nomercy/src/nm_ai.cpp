@@ -436,7 +436,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self, s32 prev) {
     case state::KnockedBack: sit = 17; break;
     case state::FlipDownedOpponentAttacker: sit = 53; break;
     case state::PickUpDownedOpponentAttacker: sit = 54; break;
-    case state::CornerPlaceOnTopAttacker: sit = 21; break;
+    case state::CornerTurnRoundAttacker: sit = 21; break;
     case state::CoverFromStanding: case state::PinAttacker: case state::PinFromMoveAttacker: sit = 56; break;
     case state::GroundGrappleAttacker: case state::GroundHoldAttacker: sit = 57; break;
     case state::CrouchAfterGetUp: sit = 47; break;
@@ -2890,7 +2890,7 @@ void ai_set_mode_b(s32 mode) {
 }
 
 // N64 0x800F2968: the CPU runs at the opponent: for a strike (mode 10) or the running grapple (mode 3).
-// - In the ring (or both outside), unarmed, with the running-grapple trait (attrs +0x38 0x1800000), by
+// - In the ring (or both outside), unarmed, with a running-grapple move (attrs +0x38 0x1800000), by
 //   its favourites (any of the four moves at 0x801453B4: 80%; of the two at 0x801453BC: 20%; both:
 //   50%; neither: trait +34's 0x801453C0) the run with a planned attack (mode 10; kind bit 0x02 sets
 //   it with mode flag 0x02), else the run that ends in A, the running grapple (3).
@@ -3434,7 +3434,7 @@ s32 ai_vs_runner_armed() {
 }
 
 // N64 0x800F7AAC: against an opponent being carried (38, state 0x82), 1 when it acted.
-// - In the ring, outside the over-the-top rules, with the rope-move trait (attrs +0x38 0x400000) 50%
+// - In the ring, outside the over-the-top rules, with the rope-move bit (attrs +0x38 0x400000) 50%
 //   mode 67.
 // - Else, the opponent within the list block's reach (+0x58) + 50 of the corner of its quarter, mode
 //   66 with the corner trait for the opponent's place (0x100000 in the ring, 0x200000 on the floor).

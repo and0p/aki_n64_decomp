@@ -78,8 +78,8 @@ void (*state_handler(s32 state))(WrestlerCtx *) {
     case state::PickUpDownedOpponentDefender: return state_3C_pickup_defender;  // 0x80145558
     case state::CornerPullDownAttacker: return state_3D_pull_down;  // 0x80121100
     case state::CornerPullDownDefender: return state_3E_pair_receiver;  // 0x80121198
-    case state::CornerPlaceOnTopAttacker: return state_3F_place_up;  // 0x80121208
-    case state::CornerPlaceOnTopDefender: return state_3E_pair_receiver;  // 0x80121198
+    case state::CornerTurnRoundAttacker: return state_3F_corner_turn_round;  // 0x80121208
+    case state::CornerTurnRoundDefender: return state_3E_pair_receiver;  // 0x80121198
     case state::LockupCornerHangFlipAttacker: return state_41_corner_hang_flip;  // 0x801212A0
     case state::LockupCornerHangFlipDefender: return state_42_corner_reversal;  // 0x8012132C
     case state::YankDownAttacker: return state_43_yank_down;  // 0x8012145C

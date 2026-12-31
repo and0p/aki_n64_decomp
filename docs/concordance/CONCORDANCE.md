@@ -399,8 +399,8 @@ Systems (the decomp's file): [(not decompiled: main)](#not-decompiled-main) 47, 
 | `cover_side_pick` 0x800CEDD0 | `cover_side_pick` 0x800C9AC0 | `cover_side_pick` 0x800F57D0 | `cover_side_pick` 0x800EBCA8 | `cover_side_pick` 0x800F964C | likely |
 |  | `down_count_allowed` 0x800A9348 | `down_count_allowed` 0x800F7B8C | `down_count_allowed` 0x800ED954 | `down_count_allowed` 0x800FB838 | likely |
 |  | `state_34_corner_pull_down_attacker` 0x800A2D18<br>`state_34_corner_pull_down_attacker_body` 0x800C9970 | `state_3D_corner_pull_down_attacker` 0x800F1964<br>`state_3D_corner_pull_down_attacker_body` 0x8011C0F0 | `state_3A_pull_down` 0x8010E5C8 | `state_3D_pull_down` 0x80121100 | likely* |
-|  | `state_35_corner_pull_down_defender` 0x800A2D34<br>`state_35_corner_pull_down_defender_body` 0x800C9A34 | `state_3E_corner_pull_down_defender` 0x800F1984<br>`state_40_corner_place_on_top_defender` 0x800F19C4<br>`state_44_yank_down_defender` 0x800F1A44<br>`state_3E_corner_pull_down_defender_body` 0x8011C188 | `state_3B_pair_receiver` 0x8010E660 | `state_3E_pair_receiver` 0x80121198 | likely* |
-|  |  | `state_3F_corner_place_on_top_attacker` 0x800F19A4<br>`state_3F_corner_place_on_top_attacker_body` 0x8011C200 | `state_3C_place_up` 0x8010E6D0 | `state_3F_place_up` 0x80121208 | likely* |
+|  | `state_35_corner_pull_down_defender` 0x800A2D34<br>`state_35_corner_pull_down_defender_body` 0x800C9A34 | `state_3E_corner_pull_down_defender` 0x800F1984<br>`state_40_corner_turn_round_defender` 0x800F19C4<br>`state_44_yank_down_defender` 0x800F1A44<br>`state_3E_corner_pull_down_defender_body` 0x8011C188 | `state_3B_pair_receiver` 0x8010E660 | `state_3E_pair_receiver` 0x80121198 | likely* |
+|  |  | `state_3F_corner_turn_round_attacker` 0x800F19A4<br>`state_3F_corner_turn_round_attacker_body` 0x8011C200 | `state_3C_corner_turn_round` 0x8010E6D0 | `state_3F_corner_turn_round` 0x80121208 | likely* |
 |  |  | `state_41_lockup_corner_hang_flip_attacker` 0x800F19E4<br>`state_41_lockup_corner_hang_flip_attacker_body` 0x8011C298 | `state_3E_corner_hang_flip` 0x8010E768 | `state_41_corner_hang_flip` 0x801212A0 | likely* |
 |  |  | `state_42_lockup_corner_hang_flip_defender` 0x800F1A04<br>`state_42_lockup_corner_hang_flip_defender_body` 0x8011C324 | `state_3F_corner_reversal` 0x8010E7F4 | `state_42_corner_reversal` 0x8012132C | likely* |
 |  |  | `state_43_yank_down_attacker` 0x800F1A24<br>`state_43_yank_down_attacker_body` 0x8011C460 | `state_40_yank_down` 0x8010E928 | `state_43_yank_down` 0x8012145C | likely* |
@@ -1595,8 +1595,8 @@ Rows linking 2 / 3 / 4 / 5 games: 74 / 65 / 18 / 58 (350 rows in all, 135 of the
 | 0x2E PickUpDownedOpponentDefender | 0x33 PickUpDownedOpponentDefender | 0x3C PickUpDownedOpponentDefender | 0x39 PickUpDownedOpponentDefender | 0x3C PickUpDownedOpponentDefender | likely |
 |  | 0x34 CornerPullDownAttacker | 0x3D CornerPullDownAttacker | 0x3A CornerPullDownAttacker | 0x3D CornerPullDownAttacker | guess |
 |  | 0x35 CornerPullDownDefender | 0x3E CornerPullDownDefender | 0x3B CornerPullDownDefender | 0x3E CornerPullDownDefender | likely |
-|  |  | 0x3F CornerPlaceOnTopAttacker | 0x3C CornerPlaceOnTopAttacker | 0x3F CornerPlaceOnTopAttacker | guess |
-|  |  | 0x40 CornerPlaceOnTopDefender | 0x3D CornerPlaceOnTopDefender | 0x40 CornerPlaceOnTopDefender | likely |
+|  |  | 0x3F CornerTurnRoundAttacker | 0x3C CornerTurnRoundAttacker | 0x3F CornerTurnRoundAttacker | guess |
+|  |  | 0x40 CornerTurnRoundDefender | 0x3D CornerTurnRoundDefender | 0x40 CornerTurnRoundDefender | likely |
 |  |  | 0x41 LockupCornerHangFlipAttacker | 0x3E LockupCornerHangFlipAttacker | 0x41 LockupCornerHangFlipAttacker | guess |
 |  |  | 0x42 LockupCornerHangFlipDefender | 0x3F LockupCornerHangFlipDefender | 0x42 LockupCornerHangFlipDefender | likely |
 |  |  | 0x43 YankDownAttacker | 0x40 YankDownAttacker | 0x43 YankDownAttacker | guess |

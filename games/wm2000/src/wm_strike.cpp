@@ -3082,7 +3082,7 @@ void state_24_strike_at_runner_body(u32 ctx) {
 // - The probe's slot is not range-checked; the bounds inlined.
 // - Step 0: state 40 the animation above; else the move from 0x8014E550 (0x8014E558 for 109; +4 with the
 //   opponent's place_action_flags 0x400, which also sets scratch_flags 0x01; +2 with its pose_flags 0x01), its style
-//   animation and stats_slot_count 0. The opponent's escape grows by the hold frame (+0x431).
+//   animation and stats_slot_count 0. The opponent's escape grows by the hit window's last frame (+0x431).
 // - Step 1: clears its frame bit; a hit (kind 4 in state 40, else 2) counts as landed, pairs the hit wrestler
 //   with this one and puts it in 110 (0x6E); the opponent's escape shrinks by 30 less the frames to +0x42C (at
 //   least 0); hits_taken cleared; step 2.
@@ -3118,7 +3118,7 @@ void state_28_weapon_ground_attack_body(u32 ctx) {
             stats_slot_count(w, 0);
         }
         Wrestler *o = g_cur_opponent;
-        o->escape = (s16)(o->escape + w->anim_player[9]);  // + the hold frame
+        o->escape = (s16)(o->escape + w->anim_player[9]);  // + the hit window's last frame
         w->state_step++;
         return;
     }
@@ -3565,7 +3565,7 @@ void state_B2_cage_wall_strike_body(u32 ctx) {
 // - At a downed opponent (place_action_flags 0x200 without 0x01) that body_in_reach finds within 100:
 //   the weapon dropped, the flip pair 57 / 58.
 // - At one in state 53 (dazed) under 85: the weapon dropped, the spin pair 155 / 156.
-// - At one with frame_flags 0x01 (not 0x02) under 120: the weapon dropped, the place-on-top pair 63 / 64.
+// - At one with frame_flags 0x01 (not 0x02) under 120: the weapon dropped, the corner turn pair 63 / 64.
 s32 input_c_left_held(u32 ctx) {
     Wrestler *o = g_cur_opponent;
     if (!(g_cur_wrestler->place_action_flags & o->place_action_flags & (place_action_flags::InRing | place_action_flags::OnFloor)))  // the same place: ring or floor
@@ -3595,7 +3595,7 @@ s32 input_c_left_held(u32 ctx) {
     if (!((f64)mem_f32(ctx + 0x30) < 120.0))
         return 0;
     weapon_release(g_cur_wrestler);
-    wrestler_pair_set_state_move(g_cur_wrestler, state::CornerPlaceOnTopAttacker, g_cur_opponent, state::CornerPlaceOnTopDefender);  // place-on-top pair
+    wrestler_pair_set_state_move(g_cur_wrestler, state::CornerTurnRoundAttacker, g_cur_opponent, state::CornerTurnRoundDefender);  // the corner turn
     return 1;
 }
 

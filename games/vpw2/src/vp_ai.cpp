@@ -6213,7 +6213,7 @@ s32 ai_situation(const Wrestler *w, const Wrestler *self, s32 prev) {
     case state::PickUpDownedOpponentAttacker:
         situation = 59;
         break;
-    case state::CornerPlaceOnTopAttacker:
+    case state::CornerTurnRoundAttacker:
         situation = 22;
         break;
     case state::CoverFromStanding: case state::PinAttacker: case state::PinFromMoveAttacker:

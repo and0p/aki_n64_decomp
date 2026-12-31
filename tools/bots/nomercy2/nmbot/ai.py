@@ -299,7 +299,7 @@ def situation(w, self_slot: int, prev: int = 0, ai_flags: int = 0) -> int:
         sit = 53
     elif st in _ids("PickUpDownedOpponentAttacker"):
         sit = 54
-    elif st in _ids("CornerPlaceOnTopAttacker"):
+    elif st in _ids("CornerTurnRoundAttacker"):
         sit = 21
     elif st in _SIT56:
         sit = 56

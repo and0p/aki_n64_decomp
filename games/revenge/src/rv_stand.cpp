@@ -219,8 +219,8 @@ void state_09_apron_dodge() {
 //   (193 with flags_lo 0x01, else the partner's move from the partner); the stick angle kept per slot
 //   (0x800EB3F0), move_stat_count 0, step 1.
 // - Step 1: on the apron flags_hi 0x08000000. Off it, in the first 7 frames with the stick pushed 1537 or
-//   more off the start angle (not with counter 0x01 or an opponent with flags_lo 0x01): 190 / 189 by the
-//   opponent's 0x80000, counter 0x01. Inputs (run, R, A, B, L; all but A then
+//   more off the start angle (not with counter 0x01 or an opponent with flags_lo 0x01): the opponent's own
+//   taunt, its 190 / 189 by its 0x80000, counter 0x01. Inputs (run, R, A, B, L; all but A then
 //   apron_line_snap). The slide and bounds (4.0); at the animation's end the hit, taunt_stir_check,
 //   anim_end_apply, stand (4237 from the apron line), move_use_count.
 // - Steps 2 / 3: move 191 (posing mode 1) the same way (R on pressed), ending in 0x2B.

@@ -226,7 +226,7 @@ s32 nearest_corner(const Vec3 *point, s32 kind) {
     return ring_corner::None;
 }
 
-// N64 0x8013F820: nobody else is using the corner w->dir names.
+// N64 0x8013F820: nobody is using the corner w->dir names (the loop does not skip w itself).
 s32 corner_free(const Wrestler *w) {
     for (s32 i = 0; i < 4; i++) {
         const Wrestler *o = &g_wrestlers[i];
@@ -280,7 +280,7 @@ s32 input_apron_dpad(WrestlerCtx *ctx) {
 
 // N64 0x8013E280: climbing a turnbuckle, at a free corner the d-pad points at (0x8014D228 by corner).
 // - In the ring, C-down with a dive available (climb_check): climbs up for it (0x0A, move_num).
-// - In the ring, A with trait 0x4000 at a downed opponent in the ring: 0x74 (weapon dropped).
+// - In the ring, A with has_move_a 0x4000 (move 270) at a downed opponent in the ring: 0x74 (weapon dropped).
 // - In the ring, the control stick pushed (stick_pushed): the corner taunt 0x1C, or with a weapon the plain
 //   taunt 0x1B, unless role_flags 0x01.
 // - On the apron, C-down with a dive available and the d-pad along it (0x8014DF6C by side): climbs the
@@ -331,12 +331,12 @@ s32 input_climb_turnbuckle(WrestlerCtx *ctx) {
     return 1;
 }
 
-// N64 0x8013B884: the apron grapple / springboard move at `o` (0 for none) by w's trait attrs +0x38.
+// N64 0x8013B884: the apron grapple / springboard move at `o` (0 for none) by w's has_move_a.
 // - At an opponent in a hold or carry (action_flags 0xC0): 274 for 0x44 / 0x45; 273 / 274 for 0x48-0x4B
 //   (by the move's record flag 0x800000); 273 for 0x7F / 0x80; 281 for one in the ring starting 0x82;
 //   else 273.
 // - Otherwise: 275 when allowed, else 274 at a downed one and 273 at a standing one.
-// - 273 needs traits 0x20000, 274 0x40000, 281 0x400000.
+// - 273 needs has_move_a 0x20000, 274 0x40000, 281 0x400000 (that slot is filled).
 s32 apron_grapple_start(const Wrestler *w, const Wrestler *o) {
     s32 move_id = 273;
     if (o->action_flags & action_flags::InHold) {
@@ -361,22 +361,23 @@ s32 apron_grapple_start(const Wrestler *w, const Wrestler *o) {
             return 275;
         move_id = (o->action_flags & action_flags::Down) ? 274 : 273;
     }
-    u32 trait_needed = move_id == 273 ? 0x20000 : (move_id == 274 ? 0x40000 : 0x400000);
-    return (mem_u32(w->attrs + offsetof(WrestlerAttrs, has_move_a)) & trait_needed) ? move_id : 0;
+    u32 bit_needed = move_id == 273 ? 0x20000 : (move_id == 274 ? 0x40000 : 0x400000);
+    return (mem_u32(w->attrs + offsetof(WrestlerAttrs, has_move_a)) & bit_needed) ? move_id : 0;
 }
 
-// N64 0x8013D630: A at the ropes (from in the ring), on the apron or at a raised place's edge.
+// N64 0x8013D630: A at the ropes (from in the ring), on the apron or at a raised place's edge. state_01_stand asks only
+// while the d-pad pushes the wrestler against a wall (wall_dirs).
 // - Unless over-the-top rules (0x400), at an opponent on the floor or a raised place (0x44):
 //   - From the ropes' side (+0x26 0x02): the weapon drops and the step up onto the ropes (0x72: 12104
-//     the taunt at the one outside, or with trait WeightSuperHeavy 12103 on to the springboard aerial, move 268).
-//   - With trait 0x8000 from the apron's edge (0x04 with a way down) and the d-pad toward it: the
+//     the taunt at the one outside, or with has_move_a 0x1000 12103 on to the springboard aerial, move 268).
+//   - With has_move_a 0x8000 (move 271) from the apron's edge (0x04 with a way down) and the d-pad toward it: the
 //     jump down onto it (0x75).
 // - Unless over-the-top rules, at one on the floor from a raised place's edge (0x10E0 with a way down,
 //   the d-pad toward it, the opponent more than 100 degrees off the wall's normal, i.e. beyond the
 //   wall): the dive from there (0xC0).
 // - Then the springboard / apron grapple apron_grapple_start allows at an opponent in the ring, from
 //   the apron's way in with the d-pad toward it, when w may act (0x77, move_num).
-// - Last, with trait 0x2000, a straight d-pad at the ropes at a downed opponent in the ring: the
+// - Last, with has_move_a 0x2000 (move 269), a straight d-pad at the ropes at a downed opponent in the ring: the
 //   slingshot (0x73, dir the joint zone, weapon dropped).
 s32 input_apron_moves(WrestlerCtx *ctx) {
     if (!(ctx->pressed & btn::A))
@@ -891,7 +892,7 @@ s32 input_l(WrestlerCtx *ctx) {
     }
     if (w->location & o->location & location::InRing) {
         if ((o->frame_flags & frame_flags::CornerSlumped) && !(o->frame_flags & frame_flags::CornerSlumpRising) && (f64)w->opp_distance < 120.0) {
-            wrestler_pair_set_state_move(w, state::CornerPlaceOnTopAttacker, o, state::CornerPlaceOnTopDefender);
+            wrestler_pair_set_state_move(w, state::CornerTurnRoundAttacker, o, state::CornerTurnRoundDefender);
             return 1;
         }
         if ((o->frame_flags & frame_flags::HeldUpsideDown) && (f64)w->opp_distance < 120.0) {
@@ -1010,7 +1011,7 @@ s32 input_c_left_held(WrestlerCtx *ctx) {
     }
     if ((w->location & o->location & location::InRing) && (o->frame_flags & frame_flags::CornerSlumped) && !(o->frame_flags & frame_flags::CornerSlumpRising) && (f64)w->opp_distance < 120.0) {
         weapon_release(w, 0);
-        wrestler_pair_set_state_move(w, state::CornerPlaceOnTopAttacker, o, state::CornerPlaceOnTopDefender);
+        wrestler_pair_set_state_move(w, state::CornerTurnRoundAttacker, o, state::CornerTurnRoundDefender);
         return 1;
     }
     if (!(w->role_flags & role_flags::GuestReferee))
@@ -1264,7 +1265,13 @@ s32 dpad_side(u16 buttons) {
 }
 
 // N64 0x800EDA98: a taunt over an opponent that is down (0x31) or dazed (0x32; on the apron, hanging on
-// the ropes) adds the taunt's length (anim_player.frame_count) to the opponent's escape time, so it gives no free time.
+// the ropes) adds the length of the wrestler's current animation (anim_player.frame_count) to the opponent's
+// escape time.
+// - The corner and perch taunts and move 231 call it with the taunt's animation set, so it is the taunt's length.
+// - 0x1B step 0 (230 / 234, or with a weapon) calls it before setting the animation, so it is the length of the one
+//   before the taunt. (WM2000, VPW2 and Revenge set the animation first.)
+// - During 230 started at step 0 (scratch_flags 0x10) an opponent lying down (0x31 step 3) does not count down at all, so
+//   what is added there is extra; a dazed one (0x32) counts on.
 void taunt_hold_opponent(WrestlerCtx *ctx) {
     Wrestler *o = ctx->rec_a;
     if ((u32)(o->state - state::LyingDown) < 2)
@@ -1310,7 +1317,8 @@ void taunt_stir_check(Wrestler *w, Wrestler *o) {
 //   0x1000000; aux_timer takes move_record_id.
 // - Step 1: on the apron pose_flags 0x800; else pushing the stick 1537 or more off the start angle in
 //   the first 7 frames (not while 0x29, nor with call_flags 0x01 or an opponent with role_flags
-//   0x01) switches to 230 or a random 227-229 / 231. Then the inputs (C-down, R, A, B,
+//   0x01) switches to the opponent's own taunt: its 230 when it is in finisher mode, else its 227-229 / 231 at
+//   random. Then the inputs (C-down, R, A, B,
 //   L, C-left, and under call_flags 0x01 the control stick), the slide and bounds
 //   (scale 1 on the apron), move_record_id restored at 90% of the animation. At its end: without
 //   counter 0x04 the animation + 1 (posing mode 1) and counter 0x0C; else misc_flags 0x80, hit_move_copy /
@@ -1873,7 +1881,7 @@ void state_6F_climb_onto(WrestlerCtx *ctx) {
         s32 add = 1;
         if ((ctx->buttons & btn::CUp) && illegal_check(w)) {
             w->location = location::InRing;
-            add = (mem_u16(w->attrs + offsetof(WrestlerAttrs, traits)) & trait::StyleWrestling) ? -1 : 2;
+            add = (mem_u16(w->attrs + offsetof(WrestlerAttrs, traits)) & (trait::EntryOverTop >> 16)) ? -1 : 2;  // the upper half of the word
         }
         wrestler_set_anim(w, w->anim_id + add, 0);
         w->state_step++;

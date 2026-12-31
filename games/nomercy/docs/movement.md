@@ -87,7 +87,7 @@ From standing with a d-pad direction held (read 2026-11-02): in the ring, the ne
 
 - **C-down**: `climb_check` gives the move and the wrestler climbs into **0x0A**, perched on the
   turnbuckle (12092); from there the dives (0x79-0x7D).
-- A with trait attrs +0x38 0x4000 at an opponent down in the ring: 0x74 directly.
+- A with the has-move bit attrs +0x38 0x4000 (move 270) at an opponent down in the ring: 0x74 directly.
 - The control stick pushed (stick_pushed): 0x1C, or 0x1B when holding a weapon.
 - **On the perch (0x0A)** (first pass): it drops any weapon; the corner taunt is move 233 and runs
   `spirit_update` op 5, so a taunt up there turns SPECIAL into finisher mode; R and match_play_stopped
@@ -128,10 +128,10 @@ apron dive). In the ring, with the opponent on the floor or at place 0x40, A at 
 with the long-reach traits) → 0x71; `run_side_stop` → 0x78; B at an opponent in reach and within 512 angle units
 of the facing → 0x2A when it is pinning or holding someone (or is a guest referee counting or at a hold),
 0x62 (`run_attack_input`) when it is down. Then, somewhere it can act (location & 0x3C5), by the **held** buttons: **R →
-0x06** (the wrestler's own move 0 from the run), **L → step 4** of the run, **B → 0x07** (the running strike, the
-shoulder block; **0x08**, generic move 109, with a weapon; in a cage match at an opponent up on the cage
+0x06** (the wrestler's own move 208), **L → step 4** of the run, **B → 0x07** (the running strike, for
+most a shoulder block; **0x08**, generic move 109, with a weapon; in a cage match at an opponent up on the cage
 wall **0xCB**), **A held for a second frame with attrs +0x38 0x1800000 → 0x50 at step 8** (the running grapple
-attempt). (**0x06** is the wrestler's own running move 208; **0x08** the weapon version of the running strike.)
+attempt). (**0x08** is the weapon version of the running strike.)
 A whipped runner (run_flags 0xA0) reaching a corner (`run_step`, `nearest_corner`) goes to 0x19 (run_flags
 0x400), **0x1A** (run_flags 0x800: own move 207 struck out of the corner) or, in a free corner, the slump 0x18; running into
 the corner it is heading for with the stick pushed gives **0x1C**, the corner taunt (own move 232; it
@@ -175,16 +175,16 @@ What the run can turn into:
 
 | From the run | State |
 |--------------|-------|
-| A near the opponent | the running grapple 0xA0 / 0xA1 (`grapple_start_pair`, grapple_flags 0x40), moves 108 / 130 / 145 |
-| A at a target within 390 units | 0x71 (a running move toward a target): in the ring with the opponent outside, moves 265 / 266 / 267 by traits (attrs +0x38 0x200 / 0x400 / 0x800, undirected / directed / directed but not at a corner), only when the ropes ahead (`side_point` along the facing) are within the reach, 180 (390 with the long-reach bit 0x04 / 0x08), and at most 12 short of it: a 12-unit window |
+| A near the opponent | the running grapple 0xA0 / 0xA1 (`grapple_start_pair`, grapple_flags 0x40), moves 104 / 105. At one slumped in the corner the run gives 108 (130 from behind) and at one on the apron 145, through the lock-up's own move states (`lockup_input`) |
+| A at a target within 390 units | 0x71 (a running move toward a target): in the ring with the opponent outside, moves 265 / 266 / 267 by has-move bits (attrs +0x38 0x200 / 0x400 / 0x800, undirected / directed / directed but not at a corner), only when the ropes ahead (`side_point` along the facing) are within the reach, 180 (390 with the long-reach bit 0x04 / 0x08), and at most 12 short of it: a 12-unit window |
 | A at a run's end, `run_side_stop` | 0x78 (`state_78_running_move`, move 278) |
-| A running along the apron at an opponent on the floor (trait attrs +0x38 0x10000) | 0x76 (a dive off the apron) |
+| A running along the apron at an opponent on the floor (has-move bit attrs +0x38 0x10000) | 0x76 (a dive off the apron) |
 | B at a downed opponent in the same place | `run_attack_input`: a running attack on the downed opponent |
 | whipped on the floor into the barricade, the announce table, the steps, the ring's side or some backstage walls | 0x15 (`state_15_run_into_wall`, 12003 / 12005) |
 | whipped into a ring corner after the B / L / R reversal (run_flags 0x400): a quick turn to a stop | 0x19 (12055) |
 | over a wrestler dodging it with L (0x1D) | 0x1E (a hop over, 11978) |
 | whipped on the floor into the ring's side near one of its corners | 0x16 (falling as if knocked out, 12625) |
-| shoulder first | 0x07 (`state_07_running_shoulder_block`, 15256; RAM) |
+| B, not at a downed opponent | 0x07 (`state_07_running_shoulder_block`), every running strike: slot 192 at the opponent, 196 on any other run, and with both in the ring 200 at one whipped to a corner or slumped there, 204 at one hung upside down; + 2 with A (not 204). Slot 192 is the shoulder block 15256 for most wrestlers |
 | whipped to the edge of a raised place (wall flag +0x28 0x400) | 0xC1 |
 
 **Running collisions** (`run_collide`, 0x801112F0): two runners both bounce (0x05), or both fall
@@ -220,8 +220,10 @@ table's intact bit; `move_table_break` breaks a table when a move lands on it.
 
 It is `struct Wall` in `symbols/types.h` (typed 2026-12-24).
 
-The record for the wrestler's ring zone (0x8014D3B0[ring_zone], set by standing; read 2026-11-02 by
-scanning its users): +0x00 / +0x04 / +0x06 / +0x0A positions the CPU walks to for a weapon (AI mode 39);
+The record of the wall the wrestler last touched, written by the bounds code (`nm_bounds.cpp`; of two walls, the one it
+faces more squarely). Only two cases in `state_01_stand` set it from the ring side (0x8014D3B0[ring_zone]): the winner
+of the fall climbing in from the apron, and one who is out dropping off it (read 2026-11-02 by scanning its users, the
+setters 2026-12-31): +0x00 / +0x04 / +0x06 / +0x0A positions the CPU walks to for a weapon (AI mode 39);
 **+0x24** an s16 used as a direction or place id (`area_change`, `input_c_up`, `lockup_place_move`, the
 shove, the climbs); **+0x26** the d-pad directions that do something here (the d-pad bits 0x0100-0x0800,
 plus 0x02-0x20 and 0x1000 / 0x2000: tested by `input_c_up`, `input_apron_moves`, the weapon grabs, the

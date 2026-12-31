@@ -78,8 +78,8 @@ void (*state_handler(s32 state))() {
     case state::PickUpDownedOpponentDefender: return state_3C_pick_up_downed_opponent_defender;  // 0x800F1944
     case state::CornerPullDownAttacker: return state_3D_corner_pull_down_attacker;  // 0x800F1964
     case state::CornerPullDownDefender: return state_3E_corner_pull_down_defender;  // 0x800F1984
-    case state::CornerPlaceOnTopAttacker: return state_3F_corner_place_on_top_attacker;  // 0x800F19A4
-    case state::CornerPlaceOnTopDefender: return state_40_corner_place_on_top_defender;  // 0x800F19C4
+    case state::CornerTurnRoundAttacker: return state_3F_corner_turn_round_attacker;  // 0x800F19A4
+    case state::CornerTurnRoundDefender: return state_40_corner_turn_round_defender;  // 0x800F19C4
     case state::LockupCornerHangFlipAttacker: return state_41_lockup_corner_hang_flip_attacker;  // 0x800F19E4
     case state::LockupCornerHangFlipDefender: return state_42_lockup_corner_hang_flip_defender;  // 0x800F1A04
     case state::YankDownAttacker: return state_43_yank_down_attacker;  // 0x800F1A24

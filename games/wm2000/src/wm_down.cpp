@@ -270,7 +270,7 @@ void state_3E_corner_pull_down_defender() {
 // N64 0x800F19C4: state 0x40, the receiver of a small paired move: the handler only passes the context
 // block (0x801588F0) to the shared worker (0x8011C188, named state_3E_corner_pull_down_defender_body).
 // No Mercy: state_3B_pair_receiver (0x8010E660). The body is not here: it is the worker 0x8011C188.
-void state_40_corner_place_on_top_defender() {
+void state_40_corner_turn_round_defender() {
     state_3E_corner_pull_down_defender_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
@@ -2230,13 +2230,13 @@ void state_3D_corner_pull_down_attacker() {
     state_3D_corner_pull_down_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
-// N64 0x800F19A4: state 0x3F, setting an opponent slumped in the corner on the top turnbuckle: the
-// handler only passes the context block (0x801588F0) to its worker (0x8011C200, state_3F_corner_place_on_top_attacker_body:
+// N64 0x800F19A4: state 0x3F, turning an opponent slumped in the corner round there: the
+// handler only passes the context block (0x801588F0) to its worker (0x8011C200, state_3F_corner_turn_round_attacker_body:
 // 5897, or 5899 with the opponent's pose_flags 0x01, pair_scripted_place, pair_slide_step, move_event).
-// No Mercy: state_3C_place_up (0x8010E6D0). The body is not here: it is the worker 0x8011C200, which does
+// No Mercy: state_3C_corner_turn_round (0x8010E6D0). The body is not here: it is the worker 0x8011C200, which does
 // inline what No Mercy's small_pair_attacker does.
-void state_3F_corner_place_on_top_attacker() {
-    state_3F_corner_place_on_top_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
+void state_3F_corner_turn_round_attacker() {
+    state_3F_corner_turn_round_attacker_body(A_CUR_SLOT);  // the context block at 0x801588F0
 }
 
 // N64 0x800F19E4: state 0x41, the flip from a front lock-up in the corner: the handler only passes the
@@ -2438,15 +2438,16 @@ void state_3D_corner_pull_down_attacker_body(u32 ctx) {
     }
 }
 
-// N64 0x8011C200: the worker of state 0x3F (setting an opponent slumped in the corner on the top turnbuckle);
+// N64 0x8011C200: the worker of state 0x3F (turning an opponent slumped in the corner round there: its 5898 ends in pose 8 and 5900 in
+// 7, the slump again with pose_flags 0x01 set or cleared);
 // takes the context block.
-// No Mercy: state_3C_place_up (0x8010E6D0).
+// No Mercy: state_3C_corner_turn_round (0x8010E6D0).
 // - Inline here what No Mercy's small_pair_attacker does.
 // - pair_scripted_place takes a third argument (0).
 // - Step 0: 5897, or 5899 with the opponent's pose_flags 0x01 (mode 2), the scripted placing, step 1; then on
 //   into step 1.
 // - Step 1: pair_slide_step and the move's events (0).
-void state_3F_corner_place_on_top_attacker_body(u32 ctx) {
+void state_3F_corner_turn_round_attacker_body(u32 ctx) {
     Wrestler *w = g_cur_wrestler;  // ctx +0x08
     switch (w->state_step) {
     case 0:

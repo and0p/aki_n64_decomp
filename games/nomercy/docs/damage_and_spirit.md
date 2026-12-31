@@ -84,7 +84,7 @@ attrs +0x0A-+0x0E are strength by body region, +0x0F-+0x13 defence by region hit
 | 9 | crowd weapon | by attrs +6 |
 | 10 | lifting | 1000 in finisher mode, else by the size difference (attrs +0x15 / 3) and the other's health (table 0x8014628C) |
 | 11 | resisting a pick-up | spirit 100 / 80 / 60 / 40 / below: 600 / 400 / 300 / 200 / 100 |
-| 12 | `timed_press_check` (below) | by the escape counter (+0xB4; 0x80146304): ≥ 120: 100, ≥ 60: 125, ≥ 45: 166, ≥ 30: 222, ≥ 15: 333, else 666 |
+| 12 | `timed_press_check` (below) | by the escape counter (+0xB4; 0x80146304): ≥ 120: 100, ≥ 60: 125, ≥ 45: 166, ≥ 30: 222, ≥ 15: 333, ≥ 0: 666; below 0 the lookup runs past the table and gives 0 |
 | 13 / 14 / 15 | `timed_press_check` | 700 / 500 / 600 |
 | 16-18 | knockdown falls (`strike_land`) | 100 × `fall_chance` (+0xE4) |
 | 19 | knocked off a ladder (0xB2) | 10 × (0x8014631C[ladder_rung] + other.spirit / 5 − own spirit / 5); by rung 0, 10, 20, 30, 40, 30 |
@@ -172,7 +172,7 @@ class bit is set alongside (0x32 step 1 → 0x20, 0x32 other steps → 0x40, 0x3
 When something then lands, the caller asks for a button
 (op 2 R: `strike_land`, `dive_counter`; op 3 L and op 4 A: `grapple_attempt_resolve`):
 the check passes only when that button is the recorded one and has been **held for fewer than 3
-frames**, i.e. it was pressed in the 3 frames before the hit, and the wrestler is not role_flags 0x01;
+frames**. The count is already 1 on the frame of the press, so that is a window of 2 frames, and the wrestler is not role_flags 0x01;
 then it rolls `chance_roll` with kind 12 + the class (12 by the escape counter,
 13 → 700, 14 → 500, 15 → 600), and on success the defender escapes
 (`strike_counter_check` / the grapple reversal). Only **kind 2 is never
